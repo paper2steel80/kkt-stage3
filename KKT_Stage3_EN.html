@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KKT HRD Scaffolding System — Stage 3</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" as="style" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jetbrains-mono@1.0.6/css/jetbrains-mono.css">
+<style>
+  :root{
+    --bg:#EDF1F5;
+    --surface:#FFFFFF;
+    --ink:#161E2B;
+    --ink-soft:#4B586A;
+    --line:#D7DEE6;
+    --steel:#2C5C8A;
+    --steel-deep:#1C3E5E;
+    --amber:#D98E2B;
+    --amber-soft:#FBEBD2;
+    --green:#3E7D58;
+    --green-soft:#E1F0E6;
+    --red:#B0442E;
+    --radius:14px;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'Pretendard', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:28px 20px 80px;}
+
+  header.top{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding-bottom:18px; margin-bottom:22px; border-bottom:2px solid var(--steel-deep);
+  }
+  header.top .brand{display:flex; align-items:baseline; gap:10px;}
+  header.top .brand .mark{
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:#fff;
+    background:var(--steel-deep); padding:3px 8px; border-radius:5px;
+  }
+  header.top h1{font-size:19px; margin:0; font-weight:800; letter-spacing:-0.01em;}
+  header.top .stagepill{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+
+  .id-gate{
+    background:var(--amber-soft); border:1px solid var(--amber); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:18px;
+  }
+  .id-gate-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .id-gate label{font-size:12.5px; color:var(--ink); display:flex; align-items:center; gap:6px; font-weight:600;}
+  .id-gate input{border:1px solid var(--line); border-radius:7px; padding:7px 10px; font-size:13.5px; width:150px;}
+  .id-gate .gate-status{font-size:12.5px; color:var(--red); font-weight:600;}
+  .id-gate.confirmed{background:var(--green-soft); border-color:var(--green);}
+  .id-gate.confirmed input{background:#fff;}
+  fieldset.locked-overlay{opacity:.4; pointer-events:none;}
+
+  .case-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:18px;
+  }
+  .case-card h2{margin:0 0 10px; font-size:16px; font-weight:800;}
+  .case-card p{margin:0 0 10px; font-size:14.5px; color:#233042;}
+  .case-card p:last-child{margin-bottom:0;}
+  .dilemma{
+    border-left:3px solid var(--amber); background:var(--amber-soft);
+    padding:12px 14px; border-radius:8px; font-size:14px; margin-top:10px;
+  }
+
+  .people{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px;}
+  .person{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px;
+  }
+  .person .avatar{
+    width:44px; height:44px; border-radius:50%; background:#DEE9F2;
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; margin-bottom:10px;
+  }
+  .person h3{margin:0 0 2px; font-size:14.5px; font-weight:800;}
+  .person .role{font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
+  .person .bg{font-size:12.5px; color:#3A4756; line-height:1.6; margin:0 0 10px;}
+  .person .voices{font-size:13px; color:#233042; border-top:1px dashed var(--line); padding-top:8px; margin-top:8px;}
+  .person .voices blockquote{margin:0 0 8px; padding-left:10px; border-left:2px solid var(--steel); font-style:italic;}
+
+  .stage-tabs{display:flex; gap:8px; margin-bottom:16px;}
+  .stage-tab{
+    flex:1; text-align:center; padding:10px 6px; border-radius:10px;
+    background:#DEE5EC; color:var(--ink-soft); font-weight:700; font-size:13px;
+    border:1px solid transparent; cursor:pointer; position:relative;
+  }
+  .stage-tab .sub{display:block; font-weight:500; font-size:11px; margin-top:2px;}
+  .stage-tab.active{background:var(--steel-deep); color:#fff;}
+  .stage-tab.done{background:var(--green-soft); color:var(--green); border-color:var(--green);}
+  .stage-tab.terminated{background:#FBE4E0; color:var(--red); border-color:var(--red);}
+  .stage-tab.locked{cursor:not-allowed; opacity:.55;}
+
+  .stage-grid{display:grid; grid-template-columns:1fr 260px; gap:16px; align-items:start;}
+  @media (max-width:760px){ .stage-grid{grid-template-columns:1fr;} .people{grid-template-columns:1fr;} }
+
+  .chat-panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; min-height:420px; display:flex; flex-direction:column;
+  }
+  .concept-title{font-size:13px; color:var(--ink-soft); font-family:var(--mono); margin-bottom:10px;}
+  .concept-title-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:2px;}
+  .concept-title-row .concept-title{margin-bottom:8px;}
+  button.ghost.small{padding:5px 10px; font-size:11.5px; border-radius:6px;}
+  .terminated-banner{
+    background:#FBE4E0; border:1px solid var(--red); color:var(--red);
+    padding:14px 16px; border-radius:10px; font-size:14px; font-weight:700; margin-top:14px;
+  }
+  .msg{max-width:88%; padding:12px 14px; border-radius:12px; font-size:14.5px; margin-bottom:12px; white-space:pre-wrap;}
+  .msg.ai{background:#EEF3F8; border:1px solid #D9E4EE; border-top-left-radius:3px; align-self:flex-start;}
+  .msg.student{background:var(--steel-deep); color:#fff; border-top-right-radius:3px; align-self:flex-end; margin-left:auto;}
+  .msg-row{display:flex;}
+  .composer{margin-top:auto; padding-top:14px; border-top:1px solid var(--line);}
+  textarea{
+    width:100%; min-height:78px; resize:vertical; border:1px solid var(--line); border-radius:10px;
+    padding:10px 12px; font-family:var(--sans); font-size:14px; outline:none;
+  }
+  textarea:focus{border-color:var(--steel);}
+  .composer-row{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;}
+  .charcount{font-size:11.5px; color:var(--ink-soft); font-family:var(--mono);}
+  .charcount.ok{color:var(--green); font-weight:700;}
+  button.primary{
+    background:var(--steel-deep); color:#fff; border:none; padding:9px 18px;
+    border-radius:8px; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+  button.primary:hover{background:var(--steel);}
+  button.ghost{
+    background:transparent; color:var(--ink-soft); border:1px solid var(--line);
+    padding:9px 14px; border-radius:8px; font-size:13px; cursor:pointer;
+  }
+  button:disabled{opacity:.5; cursor:not-allowed;}
+
+  .readout{
+    background:var(--steel-deep); color:#EAF1F8; border-radius:var(--radius);
+    padding:16px; font-family:var(--mono); position:sticky; top:16px;
+  }
+  .readout .label{font-size:10.5px; letter-spacing:.08em; color:#9FB6CB; text-transform:uppercase;}
+  .readout .level-badge{
+    font-size:34px; font-weight:800; margin:2px 0 4px; display:flex; align-items:baseline; gap:6px;
+  }
+  .readout .level-badge .of{font-size:13px; color:#9FB6CB;}
+  .readout .bar{height:6px; background:#294D6E; border-radius:4px; overflow:hidden; margin:10px 0 16px;}
+  .readout .bar-fill{height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
+  .readout .concept-list{list-style:none; padding:0; margin:0; font-size:12px;}
+  .readout .concept-list li{
+    display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #26466A; color:#C4D5E5;
+  }
+  .readout .concept-list li:last-child{border-bottom:none;}
+  .readout .dot{width:8px; height:8px; border-radius:50%; background:#3E5C7C; flex-shrink:0;}
+  .readout .concept-list li.hit .dot{background:#6FE0A0;}
+  .readout .concept-list li.hit{color:#fff;}
+
+  .complete-banner{
+    background:var(--green-soft); border:1px solid var(--green); color:var(--green);
+    padding:14px 16px; border-radius:10px; font-size:14px; font-weight:700; margin-top:14px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .complete-banner button{background:var(--green); color:#fff; border:none; padding:8px 14px; border-radius:7px; font-size:13px; cursor:pointer; font-weight:700;}
+
+  .final-screen{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px; text-align:center;}
+  .final-screen h2{font-size:20px; margin-top:0;}
+  .idbox{display:flex; gap:8px; justify-content:center; margin:16px 0;}
+  .idbox input{border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:14px; width:220px;}
+  #submitStatus{font-size:13px; color:var(--ink-soft); margin-top:10px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark">KKT · HRD-ITS</span>
+      <h1>KKT (Korean Key Technology) HRD Learning System</h1>
+    </div>
+    <span class="stagepill">Stage 3 — Training Design · Training Methods · Training Evaluation (Kirkpatrick · COMA)</span>
+  </header>
+
+  <section class="id-gate" id="idGate">
+    <div class="id-gate-row">
+      <label>Name <input id="gateName" type="text" placeholder="e.g., John Smith"></label>
+      <label>Student ID <input id="gateNumber" type="text" placeholder="e.g., 2026001"></label>
+      <button class="primary" id="gateConfirmBtn" type="button">Confirm &amp; Start</button>
+      <span id="gateStatus" class="gate-status"></span>
+    </div>
+  </section>
+
+  <section class="case-card">
+    <h2>Industry Background</h2>
+    <p>KKT (Korean Key Technology) is a domestic IT company built around a mobile messenger platform along with commerce and content services — fifteen years old, with roughly 4,000 employees. Every year the company has hired large cohorts of new developers and planners through a regular graduate recruiting cycle, running its own bootcamp-style talent program in partnership with local universities.</p>
+    <p>In the second half of 2025, leadership concluded that generative AI was about to fundamentally reshape development, planning, and operations work, and announced an "AI-native transformation." Alongside that, they discontinued the regular graduate hiring cycle in favor of on-demand hiring based on needed skills, and said AI proficiency would now factor into promotion and compensation decisions. The problem: this was announced before any concrete plan existed for how to actually train people in AI skills or prove that training worked.</p>
+    <div class="dilemma">
+      <strong>Core Dilemma —</strong> The HRD team was handed a mandate: "build a company-wide AI-skills training program within three months, and have an evaluation system ready to prove it worked." Jung Kaka on the HRD planning team has to work through this in order — the organization's impatience to jump straight to content instead of starting with needs analysis (design), how to combine group training, self-development, and OJT (methods), and the temptation to declare success from a satisfaction survey alone even though that can't explain individual differences in whether people actually apply what they learned (evaluation). This case isn't about who's right — it's about walking through the entire process of properly designing and evaluating a training program, start to finish.
+    </div>
+  </section>
+
+  <section class="people">
+    <div class="person" data-person="1">
+      <div class="avatar">🧑‍💼</div>
+      <h3>Jung Kaka</h3>
+      <div class="role">HRD Planning Team · 5 years</div>
+      <p class="bg">Right after leadership's "AI-native transformation" announcement, Jung Kaka was handed the job of building a company-wide AI-skills training program within three months — and proving it actually worked. Even as the organization pressures her to "just build the content already," she tries to work through the ADDIE steps in order, and pushes the evaluation plan past a simple satisfaction survey toward Kirkpatrick and COMA.</p>
+      <div class="voices">
+        <blockquote>"Everyone keeps asking me what to teach first. I don't even know what we don't know yet. Something about the order feels off — how do I explain that?"</blockquote>
+        <blockquote>"Kang Gi-sul, hold on before you write up that satisfaction survey as a success story. Leadership isn't asking whether people liked it — they're asking whether it actually changed anything."</blockquote>
+      </div>
+    </div>
+    <div class="person" data-person="2">
+      <div class="avatar">👨‍💻</div>
+      <h3>Kang Gi-sul</h3>
+      <div class="role">Senior Backend Developer · 10 years</div>
+      <p class="bg">A veteran who believes real skill comes from running actual projects, not sitting through training. He prefers action learning and self-directed study, and is skeptical of formal group training. Even after the program starts, he says he'd rather "just figure it out himself" — but in practice, he's slow to actually apply what he learned (like AI tools in code review) to his real work.</p>
+      <div class="voices">
+        <blockquote>"I already use AI tools quite a bit. But some of the junior folks have never touched them. Not sure a one-size-fits-all lecture is the right call. Honestly, I'd rather just look things up myself."</blockquote>
+        <blockquote>"I did go through the training... but when it comes to code review, I still catch myself falling back on the old way — the AI tools just haven't become second nature yet. Not even sure why, honestly."</blockquote>
+      </div>
+    </div>
+    <div class="person" data-person="3">
+      <div class="avatar">👩‍💻</div>
+      <h3>Oh Gae-bal</h3>
+      <div class="role">Junior Frontend Developer · 1 year</div>
+      <p class="bg">Joined in the very last cohort of the regular graduate hiring track and went through the company's bootcamp-style onboarding — only to watch that whole system start to wobble. Anxious about being told to "just go figure out AI" without any structured guidance. After the first satisfaction survey came back positive, he reported it as "a success" to Jung Kaka without fully understanding what that actually meant.</p>
+      <div class="voices">
+        <blockquote>"I don't even know what I don't know... I was just planning to go along with whatever the company set up. Is there actually supposed to be an order to this?"</blockquote>
+        <blockquote>"I filled out the survey after training and put down that everything was great — it really was helpful! Isn't that enough? I'm not sure what else I'm supposed to check."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <nav class="stage-tabs" id="stageTabs">
+    <div class="stage-tab active" data-stage="A">3-A<span class="sub">Training Design</span></div>
+    <div class="stage-tab locked" data-stage="B">3-B<span class="sub">Training Methods</span></div>
+    <div class="stage-tab locked" data-stage="C1">3-C1<span class="sub">Evaluation Design Basics</span></div>
+    <div class="stage-tab locked" data-stage="C2">3-C2<span class="sub">Advanced Evaluation Metrics</span></div>
+  </nav>
+
+  <div id="stageArea"></div>
+
+</div>
+
+<script>
+/* =========================================================
+   1) Case co-occurrence keys
+   ========================================================= */
+const COOC_NAMES = ['jung kaka','kaka','kang gi-sul','gi-sul','oh gae-bal','gae-bal','kkt'];
+function normalize(t){ return (t||'').toLowerCase(); }
+function hasCooc(text){
+  const n = normalize(text);
+  return COOC_NAMES.some(x => n.includes(x.toLowerCase()));
+}
+function detectConcept(text, concept){
+  const norm = normalize(text);
+  for(const kw of concept.keywords){
+    const kwNorm = kw.toLowerCase();
+    const idx = norm.indexOf(kwNorm);
+    if(idx !== -1){
+      const s = Math.max(0, idx-14), e = Math.min(norm.length, idx+kwNorm.length+14);
+      const win = norm.slice(s,e);
+      const neg = (concept.negations||[]).some(x=>win.includes(x));
+      if(!neg) return true;
+    }
+  }
+  return false;
+}
+const SOLUTION_WORDS = ['design','propose','proposal','program','create','implement','launch','establish','build','plan','recommend','redesign','restructure','combine','match','assign','measure with','use a'];
+function hasSolutionIntent(text){
+  const n = normalize(text);
+  return SOLUTION_WORDS.some(w=>n.includes(w));
+}
+function wordCount(text){
+  return (text||'').trim().split(/\s+/).filter(Boolean).length;
+}
+const IDK_PATTERNS = ["don't know","dont know","not sure","no idea","dunno","i'm not sure","not certain","no clue"];
+function isLowEffort(text){
+  const t = (text||'').trim();
+  if(wordCount(t) < 3) return true;
+  const n = normalize(t);
+  return IDK_PATTERNS.some(p=>n.includes(p));
+}
+const MIN_ANSWER_WORDS = 8;
+function isTooShort(text){
+  return wordCount(text) < MIN_ANSWER_WORDS;
+}
+const OFFTOPIC_PATTERNS = [
+  'who are you','what are you','your name','your real name',
+  'just tell me the answer','give me the answer','tell me the answer','just give me the answer',
+  'can you sing','do you sing','are you good at singing','tell me a joke','tell me something fun','i am bored','im bored',
+  'how old are you','your age','are you a boy','are you a girl','favorite food','your hobby',
+  'do you have a girlfriend','do you have a boyfriend','i love you','marry me'
+];
+function isOffTopic(text){
+  const n = normalize(text);
+  return OFFTOPIC_PATTERNS.some(p=>n.includes(p));
+}
+function offTopicReply(key, count){
+  const firstLine = STAGES[key].start.split('\n')[0];
+  let msg = `That doesn't seem related to this case. Shall we get back to the KKT scenario?\n\n${firstLine}`;
+  if(count === 2){
+    msg += `\n\n⚠ If this happens one more time, this case review will be ended and recorded as 0 points.`;
+  }
+  return msg;
+}
+
+/* =========================================================
+   2) Concept clusters (per stage)
+   ========================================================= */
+const CLUSTERS = {
+  A: [
+    {id:'addie', label:'ADDIE Model',
+     keywords:['addie','analysis','design phase','development phase','implementation phase','evaluation phase','instructional design framework','systematic training process','skip analysis','five phases','skip straight to content'],
+     negations:['not relevant','irrelevant','order doesn\'t matter']},
+    {id:'needsanalysis', label:'Needs Analysis',
+     keywords:['needs analysis','need = desired state','gap analysis','cause analysis','desired state','current state','training is not a cure-all','gap between ideal and current','don\'t know what\'s missing','figure out the root cause first'],
+     negations:['not needed','irrelevant','no need to diagnose']},
+    {id:'needsmethod', label:'Needs Analysis Methods',
+     keywords:['survey','focus group interview','individual interview','observation','existing data analysis','fgi','ask directly','group interview','observe on-site','look at existing performance data'],
+     negations:['irrelevant','any method works']},
+    {id:'threeclass', label:'Three Categories of Training Methods',
+     keywords:['group training','on-the-job training','self-development','classroom training','independent learning','three broad categories','training methods fall into'],
+     negations:['irrelevant','all the same']}
+  ],
+  B: [
+    {id:'grouptraining', label:'Group Training',
+     keywords:['group training','classroom training','gather everyone','deliver it once','company-wide lecture','shared content for everyone'],
+     negations:['not needed','irrelevant']},
+    {id:'selfdev', label:'Self-Development',
+     keywords:['self-development','independent learning','figure it out on their own','leave it up to each person','self-directed','self-paced'],
+     negations:['not needed','irrelevant']},
+    {id:'ojt', label:'On-the-Job Training (OJT) — Definition',
+     keywords:['on-the-job training','ojt','training conducted during work','learning happens while working','same place and time as the job','not separated from actual work'],
+     negations:['not relevant','that\'s not what it means']},
+    {id:'jobrotation', label:'Job Rotation',
+     keywords:['job rotation','rotating through departments','rotate assignments','moving between roles'],
+     negations:['not needed','irrelevant']},
+    {id:'mentoring', label:'Mentoring',
+     keywords:['mentoring','mentor','mentee','developmental relationship','role model','noe','helped by a senior colleague','psychological support','organizational adjustment'],
+     negations:['not needed','irrelevant']},
+    {id:'coaching', label:'Coaching',
+     keywords:['coaching','coach','performance management tool','accountability','manager guides performance','held accountable for results'],
+     negations:['not needed','irrelevant']},
+    {id:'actionlearning', label:'Action Learning',
+     keywords:['action learning','l=p+q+r+i','programmed knowledge','questioning','reflection','implementation','solving a real problem in a small group','learning while doing actual work'],
+     negations:['not relevant','irrelevant']},
+    {id:'kmgmt', label:'Knowledge Management',
+     keywords:['knowledge management','knowledge intranet','knowledge sharing system','capturing know-how','internal knowledge base','share it across the company'],
+     negations:['not needed','irrelevant']},
+    {id:'sojt', label:'Structured OJT (S-OJT)',
+     keywords:['structured on-the-job training','s-ojt','pre-planned training','one-on-one training','skilled employee trains a novice','clear training goals'],
+     negations:['not relevant','irrelevant']}
+  ],
+  C1: [
+    {id:'trainingeval', label:'Training Evaluation — Definition',
+     keywords:['training evaluation','value/contribution assessment','assess whether training helped','whether training contributed to performance'],
+     negations:['not needed','irrelevant']},
+    {id:'processeval', label:'Process Evaluation',
+     keywords:['process evaluation','formative evaluation','delivered as designed','check whether it was delivered as planned','during-delivery check'],
+     negations:['not needed','irrelevant']},
+    {id:'outcomeeval', label:'Outcome Evaluation — Overview',
+     keywords:['outcome evaluation','summative evaluation','reaction, behavior, and results','three levels of outcome','whether goals were achieved'],
+     negations:['not needed','irrelevant']},
+    {id:'reaction', label:'Measuring Reactions',
+     keywords:['measuring reactions','satisfaction survey','morgan and casper','happy sheets','whether they enjoyed it','whether they found it useful'],
+     negations:['not needed','irrelevant']},
+    {id:'jobbehavior', label:'Job Behavior Evaluation',
+     keywords:['job behavior','ksa application','behavior change','whether they actually applied it on the job','self-report','observation of actual use'],
+     negations:['not relevant','irrelevant']},
+    {id:'orgresults', label:'Organizational Results Evaluation',
+     keywords:['organizational results','kpi','macro performance indicators','whether it contributed to company performance','measured in numbers like productivity'],
+     negations:['not relevant','irrelevant']}
+  ],
+  C2: [
+    {id:'kirkpatrick', label:'Kirkpatrick Model — Overview',
+     keywords:['kirkpatrick','four levels','reaction-learning-behavior-results','sequential four-level evaluation model','four-stage framework'],
+     negations:['not relevant','irrelevant']},
+    {id:'level1', label:'Kirkpatrick Level 1 (Reaction)',
+     keywords:['level 1','reaction level','satisfaction survey','happy sheets','first level'],
+     negations:['not relevant','irrelevant']},
+    {id:'level2', label:'Kirkpatrick Level 2 (Learning)',
+     keywords:['level 2','learning level','pre/post test','knowledge gain','second level'],
+     negations:['not relevant','irrelevant']},
+    {id:'level3', label:'Kirkpatrick Level 3 (Job Behavior)',
+     keywords:['level 3','job behavior level','360-degree feedback','observation checklist','on-the-job application','third level'],
+     negations:['not relevant','irrelevant']},
+    {id:'level4', label:'Kirkpatrick Level 4 (Organizational Results)',
+     keywords:['level 4','organizational results level','acid test','business kpi','fourth level'],
+     negations:['not relevant','irrelevant']},
+    {id:'coma', label:'COMA Model',
+     keywords:['coma model','cognitive','organisational environment','motivation','attitude','diagnostic evaluation approach','why some employees apply it and others don\'t'],
+     negations:['not relevant','irrelevant']}
+  ]
+};
+
+/* =========================================================
+   3) Stage scripts (start question + Level 0-3 AI messages)
+   ========================================================= */
+const STAGES = {
+  A: {
+    label:'Stage 3-A · Training Design (ADDIE · Needs Analysis)',
+    start: `KKT has announced an "AI-native transformation," and leadership is demanding a company-wide AI-skills training program within three months. A business unit has already requested that a "prompt-writing workshop" be launched right away.
+
+If you were Jung Kaka, how would you evaluate jumping straight into building workshop content, and what would you propose doing first instead?
+
+Please use at least one of the concepts below to explain your answer in detail.
+(ADDIE Model, Needs Analysis, Needs Analysis Methods, Three Categories of Training Methods)`,
+    levelMsg: {
+      1: `That's the right term. But right now, KKT hasn't even defined "what exactly needs to be analyzed." Could you explain concretely what Jung Kaka should actually check?`,
+      2: `Good diagnosis. There's more than one way to check that gap. And think about how the results would point toward one of the training method directions (group training / OJT / self-development).`,
+      3: `Excellent integration. Stage 3-A is complete.`
+    },
+    hints: {
+      0: [
+        `To "fill it in later," you'd first need to know what's missing now. There's a concept for the first step you must go through before designing any training — does it come to mind?`,
+        `Here's more of a hint — ADDIE consists of five phases: Analysis → Design → Development → Implementation → Evaluation. Which phase is KKT trying to skip right now?`,
+        `Let me be more direct — include both "ADDIE" and "Analysis" in your answer, and write one sentence on why KKT shouldn't skip Analysis right now.`
+      ],
+      1: [
+        `That's the right term. But right now, KKT hasn't even defined "what exactly needs to be analyzed." Could you explain concretely what Jung Kaka should actually check?`,
+        `Here's more of a hint — Need = Desired State minus Current State. Kang Gi-sul and Oh Gae-bal likely have very different "current states" of AI skill depending on role and tenure — how could that be checked?`,
+        `Let me be more direct — include "Needs Analysis" in your answer, along with a specific method (survey, interview, or observation) for checking the gap between Kang Gi-sul and Oh Gae-bal.`
+      ],
+      2: [
+        `Good diagnosis. There's more than one way to check that gap. Which method — survey, interview, or observation — fits KKT's situation best?`,
+        `Here's more of a hint — pick one of Survey, Focus Group Interview, Individual Interview, Observation, or Existing Data Analysis, and connect it to which training method (group training / OJT / self-development) the results would point toward.`,
+        `Let me be more direct — name one specific diagnostic method, and state which of the "three categories of training methods" it would likely lead to.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 2,
+    requireConcept: 'needsanalysis',
+    standardSummary: `KKT announced its "AI-native transformation" and tried to jump straight into building content without any concrete instructional design behind it. That's a sequencing error — skipping Analysis, the first phase of the ADDIE model, and jumping straight to Design and Development. Needs Analysis is the process of identifying the gap between the desired state and the current state (Need = Desired State – Current State), and as the principle "training is not a cure-all" suggests, designing training without accurately diagnosing that gap risks solving the wrong problem entirely. To confirm that Kang Gi-sul (senior) and Oh Gae-bal (junior) genuinely need different kinds of skills, Jung Kaka would need to choose an appropriate method — Survey, Focus Group Interview, Individual Interview, Observation, or Existing Data Analysis — and the results of that diagnosis become the basis for choosing which training method (group training / OJT / self-development) to pursue next.`
+  },
+  B: {
+    label:'Stage 3-B · Training Methods (Group Training · OJT · Self-Development)',
+    start: `The needs analysis from 3-A revealed that junior developers (like Oh Gae-bal), senior developers (like Kang Gi-sul), and managers all need very different kinds of AI skills. Two opposing proposals come up — one department head says "a single company-wide workshop would be enough," while Kang Gi-sul says "people who are actually skilled will just go read the latest papers and tutorials on their own — just leave everyone to it."
+
+If you were Jung Kaka, how would you evaluate each of these two proposals (unifying everything into group training / leaving it entirely to self-development), and how would you combine training methods differently across roles and tenure?
+
+Please use at least two of the concepts below to explain your answer in detail.
+(Group Training, Self-Development, OJT Definition, Job Rotation, Mentoring, Coaching, Action Learning, Knowledge Management, Structured OJT)`,
+    levelMsg: {
+      1: `That's an accurate distinction. Now, given that juniors, seniors, and managers at KKT all need different things, would just one of these three approaches be enough — or should they be combined differently by audience?`,
+      2: `Good diagnosis. Splitting the three types by audience is exactly right. Now let's get more specific about which OJT sub-type fits Oh Gae-bal versus Kang Gi-sul.`,
+      3: `Excellent integration. Stage 3-B is complete.`
+    },
+    hints: {
+      0: [
+        `There's a concept for the approach the workshop represents — gathering everyone together to teach them at once. Can you explain why that approach struggles to meet different roles' different needs?`,
+        `Here's more of a hint — training methods fall into three broad categories: Group Training, OJT, and Self-Development. Which of these does Kang Gi-sul's "just leave everyone to it" proposal fall under?`,
+        `Let me be more direct — include both "Group Training" and "Self-Development" in your answer, and write one sentence on why neither is sufficient on its own for KKT's situation.`
+      ],
+      1: [
+        `That's an accurate distinction. Now, given that juniors, seniors, and managers at KKT all need different things, would a single workshop (group training) really be enough — or does part of this call for group training and another part for OJT?`,
+        `Here's more of a hint — company-wide knowledge like AI policy is efficient as group training, but hands-on skill gaps need to be handled through OJT. What kind of OJT would fit Oh Gae-bal, and what kind would fit Kang Gi-sul?`,
+        `Let me be more direct — include "OJT," and name a specific OJT sub-type that would fit either Oh Gae-bal or Kang Gi-sul.`
+      ],
+      2: [
+        `Good diagnosis. Splitting common knowledge into group training and hands-on skills into OJT is exactly right. What's the precise term for the "pre-planned, one-on-one, hands-on training" that Oh Gae-bal needs, and the "learning by solving real problems" that Kang Gi-sul needs? What would fit managers?`,
+        `Here's more of a hint — Structured OJT (S-OJT) fits Oh Gae-bal, and Action Learning fits Kang Gi-sul. Coaching fits managers. And what's needed to spread everyone's individual learning across the whole organization?`,
+        `Let me be more direct — name at least three of "S-OJT," "Action Learning," "Coaching," and "Knowledge Management," each matched to a specific audience.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 4,
+    requirePairs: [['grouptraining','selfdev','ojt'], ['jobrotation','mentoring','coaching','actionlearning','kmgmt','sojt']],
+    standardSummary: `Training methods fall into three broad categories: Group Training (gathering people to teach them collectively), OJT (conducted during actual work), and Self-Development (learner-driven). At KKT, company-wide knowledge (policy, guidelines) is efficiently handled through group training, and someone like Kang Gi-sul, who's already highly self-directed, benefits from support for self-development (e.g., a learning-platform subscription) — but those two alone can't close role-specific skill gaps. A junior like Oh Gae-bal needs Structured OJT (S-OJT), which offers clear goals and one-on-one guidance; a senior like Kang Gi-sul needs Action Learning (L=P+Q+R+I), solving real problems in a small group; and managers benefit from Coaching, tied to performance management. Job Rotation helps people who haven't yet found their fit, and Mentoring helps with organizational adjustment. And to turn everyone's individual learning into an organizational asset, a Knowledge Management system for sharing that know-how is essential.`
+  },
+  C1: {
+    label:'Stage 3-C1 · Evaluation Design Basics (Process & Outcome Evaluation)',
+    start: `The training program designed in 3-B has been rolled out. The first satisfaction survey came back positive — plenty of "this was useful," "I'd like more of this." Oh Gae-bal wants to report this to Jung Kaka as "a success."
+
+But leadership is asking for something else: "Don't tell us about satisfaction — tell us whether people are actually applying this on the job, and whether it's helping the company's performance."
+
+If you were Jung Kaka, how would you explain to Oh Gae-bal why that conclusion is premature, and what exactly would you propose checking next, and how?
+
+Please use at least two of the concepts below to explain your answer.
+(Training Evaluation Definition, Process Evaluation, Outcome Evaluation, Measuring Reactions, Job Behavior Evaluation, Organizational Results Evaluation)`,
+    levelMsg: {
+      1: `That's the right term. But naming it alone won't convince leadership. Could you explain what Job Behavior Evaluation actually checks, along with a concrete method like self-report or observation?`,
+      2: `Good — the job-behavior side is now concrete. What about organizational results? Not a generic metric like "revenue" — can you name one specific indicator worth checking in KKT's engineering organization?`,
+      3: `Excellent integration. Stage 3-C1 is complete.`
+    },
+    hints: {
+      0: [
+        `Oh Gae-bal thought the same thing. But leadership is asking about a different level of evidence. Training evaluation has multiple levels — which concept comes to mind?`,
+        `Here's more of a hint — Outcome Evaluation is made up of three levels: Reaction, Job Behavior, and Organizational Results. Which of these did Oh Gae-bal actually check?`,
+        `Let me be more direct — include "Measuring Reactions" in your answer, and note that it's only one piece of Outcome Evaluation, not the whole picture.`
+      ],
+      1: [
+        `That's the right term. But naming it alone won't convince leadership. Could you explain what Job Behavior Evaluation actually checks, along with a concrete method like self-report or observation?`,
+        `Here's more of a hint — Job Behavior Evaluation is measured through subjective methods (self-report, observation) or objective methods (organizational records). How could you check whether Kang Gi-sul is actually using AI tools?`,
+        `Let me be more direct — include "Job Behavior Evaluation" in your answer, along with a specific method for observing or self-reporting on Kang Gi-sul.`
+      ],
+      2: [
+        `Good — the job-behavior side is now concrete. What about organizational results? Not a generic metric like "revenue" or "productivity" — can you name one specific indicator worth checking in KKT's engineering organization?`,
+        `Here's more of a hint — think of indicators specific to a dev organization, like code-review turnaround time or bug rates.`,
+        `Let me be more direct — include "Organizational Results Evaluation" in your answer, along with one specific indicator name.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 3,
+    requirePairs: [['jobbehavior'], ['orgresults']],
+    standardSummary: `Training Evaluation splits into formative evaluation (Process Evaluation — was it delivered as designed?) and summative evaluation (Outcome Evaluation — to what extent were the goals achieved?). Outcome Evaluation, in turn, has three levels: Reaction, Job Behavior, and Organizational Results. The "this was useful" responses Oh Gae-bal relied on only reflect the Reaction level — and most organizations mistakenly stop evaluating there. Job Behavior Evaluation should be measured through subjective methods (self-report, observation) and objective methods (organizational records), while Organizational Results Evaluation should be measured through concrete KPIs like turnaround time, error rates, and productivity. "Positive reactions" and "actual impact" are two entirely different questions.`
+  },
+  C2: {
+    label:'Stage 3-C2 · Advanced Evaluation Metrics (Kirkpatrick · COMA)',
+    start: `Jung Kaka wants to reorganize the evaluation system from 3-C1 (reaction, job behavior, organizational results) into a formal framework she can present to leadership. This time, leadership asks her to clearly answer two things.
+
+① For each of Kirkpatrick's Level 1 through Level 4, specify exactly "what tool or method" you'd use to measure it in KKT's situation — a concrete instrument or method for each level (e.g., a satisfaction questionnaire, a pre/post test, an observation checklist, a specific KPI).
+② Explain why actual application differs between Kang Gi-sul and Oh Gae-bal, even though they took the same training — using at least two of the COMA model's four variables (Cognitive, Organisational Environment, Motivation, Attitude), applied concretely and individually to each of them.
+
+If you were Jung Kaka, how would you answer ① and ②?
+
+Please use at least two of the concepts below to explain your answer.
+(Kirkpatrick Model (Levels 1–4), COMA Model)`,
+    levelMsg: {
+      1: `You've correctly named the Kirkpatrick model. But you still need "what exactly, with what tool" for each of Levels 1–4. Could you name a specific measurement instrument or method for each level — for example, a satisfaction questionnaire for Level 1, a pre/post test for Level 2, and so on?`,
+      2: `You've specified concrete tools all the way through Levels 1–4. Now for the second requirement — using at least two of COMA's Cognitive, Organisational Environment, Motivation, and Attitude, could you diagnose Kang Gi-sul and Oh Gae-bal individually and concretely, explaining why their application differs?`,
+      3: `Excellent integration. All of Stage 3 is now complete.`
+    },
+    hints: {
+      0: [
+        `There's a well-known, formal four-level evaluation model that closely mirrors the sequence you've already been using (reaction → job behavior → organizational results). Does it come to mind?`,
+        `Here's more of a hint — it's the Kirkpatrick model. From Level 1 (Reaction) through Level 4 (Organizational Results), the key question this time is what specific tool or method you'd use to measure each level.`,
+        `Let me be more direct — include "Kirkpatrick," and for Level 1, name one specific measurement tool or method (e.g., a questionnaire, a checklist) you'd use in KKT's situation.`
+      ],
+      1: [
+        `You've correctly named the Kirkpatrick model. But you still need "what exactly, with what tool" for each of Levels 1–4. Could you name a specific measurement instrument or method for each level?`,
+        `Here's more of a hint — Level 1 could use a satisfaction questionnaire, Level 2 a pre/post test, Level 3 an observation checklist or 360-degree feedback, and Level 4 an organizational KPI like code-review turnaround time. Fill in whichever levels are still missing from your answer.`,
+        `Let me be more direct — for both Level 3 and Level 4, name a specific measurement tool you could use in KKT's situation.`
+      ],
+      2: [
+        `You've specified concrete tools all the way through Levels 1–4. Now for the second requirement — using at least two of COMA's Cognitive, Organisational Environment, Motivation, and Attitude, could you diagnose Kang Gi-sul and Oh Gae-bal individually and concretely, explaining why their application differs?`,
+        `Here's more of a hint — for example, Kang Gi-sul might have the knowledge (Cognitive) but lack organizational support (Organisational Environment); Oh Gae-bal might have the motivation but lack confidence (Attitude). Try assigning different variables to each of them like this.`,
+        `Let me be more direct — include "COMA," and assign one variable to Kang Gi-sul and a different variable to Oh Gae-bal, each with a specific reason, in your answer.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 4,
+    requirePairs: [['level3','level4'], ['coma']],
+    standardSummary: `The Kirkpatrick model runs Level 1 (Reaction) → Level 2 (Learning) → Level 3 (Job Behavior) → Level 4 (Organizational Results) in sequence, reorganizing the reaction / job-behavior / organizational-results evaluation from 3-C1 into a single, formal framework. Levels 1 and 2 are relatively easy to measure with a satisfaction questionnaire and a pre/post test, but Level 3 (observation, interviews, 360-degree feedback) and Level 4 (organizational KPIs — the "acid test") require far more careful design. Still, the model has real limits — it assumes a strict hierarchy, lacks strong empirical evidence for causal links between levels, and fails to account for psychosocial and environmental variables like manager support, organizational culture, workload, and individual motivation — which is why it can't explain "why" some employees apply what they learned and others don't. That's where the COMA model (Cognitive-Organisational Environment-Motivation-Attitude) comes in: by diagnosing each of the four variables — cognition, organizational environment, motivation, and attitude — individually, you can pinpoint exactly why two people like Kang Gi-sul and Oh Gae-bal, who took the same training, end up with different results, and design a solution tailored to each of them.`
+  }
+};
+const STAGE_ORDER = ['A','B','C1','C2'];
+const STAGE_SHORT = {A:'3-A', B:'3-B', C1:'3-C1', C2:'3-C2'};
+
+/* =========================================================
+   4) State
+   ========================================================= */
+const state = {
+  current: 'A',
+  matched: {A:new Set(), B:new Set(), C1:new Set(), C2:new Set()},
+  level: {A:0, B:0, C1:0, C2:0},
+  done: {A:false, B:false, C1:false, C2:false},
+  terminated: {A:false, B:false, C1:false, C2:false},
+  offTopicCount: {A:0, B:0, C1:0, C2:0},
+  transcript: {A:[], B:[], C1:[], C2:[]},
+  stuckIdx: {A:{0:0,1:0,2:0}, B:{0:0,1:0,2:0}, C1:{0:0,1:0,2:0}, C2:{0:0,1:0,2:0}},
+  showFinal: false,
+  studentName: '',
+  studentNumber: '',
+  gateConfirmed: false
+};
+
+/** Final score = Accuracy (share of concepts matched) 50% + Diligence (turn-based) 50%.
+ *  - Accuracy: share of this stage's total concepts that were matched (0-100, continuous)
+ *  - Diligence: 100 if finished within 5 turns, -5 for every turn after that (floor 0)
+ *  Reaching Level 3 (a complete answer including a solution) is still required to pass
+ *  the stage and move on — this score is not "pass/fail," just how accurate and
+ *  diligent the student was within that stage. */
+function computeStageScore(key){
+  const totalConcepts = CLUSTERS[key].length;
+  const matchedCount = state.matched[key].size;
+  const accuracy = totalConcepts > 0 ? (matchedCount / totalConcepts) * 100 : 0;
+
+  const turns = state.transcript[key].filter(t => t.role === 'student').length;
+  const diligence = Math.max(0, 100 - Math.max(0, turns - 5) * 5);
+
+  const score = accuracy * 0.5 + diligence * 0.5;
+  return { score: Math.round(score * 10) / 10, accuracy: Math.round(accuracy*10)/10, diligence, turns, matchedCount, totalConcepts };
+}
+
+function nextHint(stageKey, level){
+  const arr = STAGES[stageKey].hints[level];
+  const idx = Math.min(state.stuckIdx[stageKey][level], arr.length - 1);
+  state.stuckIdx[stageKey][level] = Math.min(state.stuckIdx[stageKey][level] + 1, arr.length - 1);
+  return arr[idx];
+}
+
+/* =========================================================
+   5) Rule-based judging (fallback if the Gemini call fails)
+   ========================================================= */
+function localJudge(key, text){
+  if(isOffTopic(text)){
+    return { feedback: '', offTopic: true };
+  }
+
+  const stage = STAGES[key];
+  const concepts = CLUSTERS[key];
+  const priorLevel = state.level[key];
+  const lowEffort = isLowEffort(text);
+  const tooShort = !lowEffort && isTooShort(text);
+
+  if(lowEffort){
+    const hint = nextHint(key, priorLevel);
+    return { feedback: 'No worries — let\'s slow down and think about this together.\n\n' + hint, offTopic: false };
+  }
+  if(tooShort){
+    return { feedback: `Could you go into a bit more detail? Please write a few more sentences with specific reasoning.`, offTopic: false };
+  }
+
+  const turnNew = concepts.filter(c => !state.matched[key].has(c.id) && detectConcept(text, c));
+  turnNew.forEach(c => state.matched[key].add(c.id));
+
+  const cooc = hasCooc(text) || state.transcript[key].some(t => t.role==='student' && hasCooc(t.text));
+  const solved = hasSolutionIntent(text);
+  const nMatched = state.matched[key].size;
+  const pairsOk = !stage.requirePairs || stage.requirePairs.every(pair => pair.some(id => state.matched[key].has(id)));
+  const requireOk = !stage.requireConcept || state.matched[key].has(stage.requireConcept);
+
+  let newLevel = 0;
+  if(nMatched >= 1) newLevel = 1;
+  if(nMatched >= 1 && cooc) newLevel = 2;
+  if(nMatched >= stage.needForLevel3 && cooc && solved && pairsOk && requireOk) newLevel = 3;
+
+  let aiMsg;
+  if(newLevel > priorLevel){
+    state.level[key] = newLevel;
+    aiMsg = stage.levelMsg[newLevel];
+    if(newLevel >= 3){
+      state.done[key] = true;
+      aiMsg += '\n\n📋 Stage Summary\n' + stage.standardSummary;
+    }
+  } else if(turnNew.length > 0){
+    aiMsg = 'Good, you\'ve added a relevant concept. ' + nextHint(key, priorLevel);
+  } else {
+    aiMsg = nextHint(key, priorLevel);
+  }
+  return { feedback: aiMsg, offTopic: false };
+}
+
+/* =========================================================
+   6) Gemini-based judging (Stages A/B/C1/C2) — falls back to localJudge on failure
+   ========================================================= */
+const GEMINI_PROXY_URL = 'https://script.google.com/macros/s/AKfycbxygGP_7DP4Gx1nSo9jXBR1LJnmjxd6iYzX_uMgWe5MJuMOKGCukaLeq_AvTd0MKta-/exec';
+const GEMINI_ENABLED_STAGES = ['A','B','C1','C2'];
+
+function notifyTermination(key){
+  const payload = {
+    action: 'terminationAlert',
+    studentName: state.studentName,
+    studentNumber: state.studentNumber,
+    stage: key,
+    timestamp: new Date().toISOString(),
+    lastMessages: state.transcript[key].slice(-6).map(t=>`[${t.role}] ${t.text}`).join('\n---\n')
+  };
+  fetch(GEMINI_PROXY_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify(payload)
+  }).catch(()=>{ /* a failed notification should not block the student's flow */ });
+}
+
+async function geminiJudge(key, text){
+  const fetchPromise = fetch(GEMINI_PROXY_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'}, // avoids a CORS preflight
+    body: JSON.stringify({
+      stage: key,
+      studentAnswer: text,
+      history: state.transcript[key].filter(t => t.role !== 'student' || t.text !== text),
+      studentId: `${state.studentNumber} ${state.studentName}`.trim() || 'preview'
+    })
+  }).then(res => {
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  });
+
+  const timeoutPromise = new Promise((_, reject) => {
+    setTimeout(() => reject(new Error('Request timed out (15s)')), 15000);
+  });
+
+  const data = await Promise.race([fetchPromise, timeoutPromise]);
+  if(data.error) throw new Error(data.message || 'Gemini proxy error');
+
+  if(data.offTopic){
+    return { feedback: '', offTopic: true };
+  }
+
+  data.matchedConcepts.forEach(id => state.matched[key].add(id));
+  state.level[key] = Math.max(state.level[key], Math.min(3, data.level));
+  if(data.done || state.level[key] >= 3) state.done[key] = true;
+
+  let feedback = data.feedback;
+  if(state.done[key]){
+    // Hybrid: a short, student-specific comment (generated by Gemini) + the fixed concept summary (identical for every student)
+    const personalNote = (data.summary || '').trim();
+    feedback += '\n\n📋 Stage Summary';
+    if(personalNote) feedback += '\n' + personalNote;
+    feedback += '\n\n' + STAGES[key].standardSummary;
+  }
+  return { feedback, offTopic: false };
+}
+
+function showTyping(){
+  const msgList = document.getElementById('msgList');
+  if(!msgList) return;
+  const row = document.createElement('div');
+  row.className = 'msg-row';
+  row.id = 'typingRow';
+  row.innerHTML = `<div class="msg ai" style="opacity:.6; font-family:var(--mono);">The AI is reviewing your answer...</div>`;
+  msgList.appendChild(row);
+}
+function hideTyping(){
+  const row = document.getElementById('typingRow');
+  if(row) row.remove();
+}
+
+async function handleSend(key){
+  const input = document.getElementById('studentInput');
+  const text = input.value.trim();
+  if(!text) return;
+
+  if(!state.gateConfirmed){
+    const gateStatus = document.getElementById('gateStatus');
+    if(gateStatus) gateStatus.textContent = 'Please enter your name and student ID above and click "Confirm & Start" first.';
+    document.getElementById('idGate') && document.getElementById('idGate').scrollIntoView && document.getElementById('idGate').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  state.transcript[key].push({role:'student', text});
+  input.value = '';
+  renderStageArea(); // reflect the student's message immediately
+  document.getElementById('sendBtn') && (document.getElementById('sendBtn').disabled = true);
+  showTyping();
+
+  let result;
+  if(GEMINI_ENABLED_STAGES.includes(key)){
+    try {
+      result = await geminiJudge(key, text);
+    } catch(err){
+      console.warn('Gemini judging failed, falling back to rule-based judging:', err);
+      const local = localJudge(key, text);
+      result = { feedback: '(The AI server is slow to respond, so we\'re switching to the fallback judging method)\n\n' + local.feedback, offTopic: local.offTopic };
+    }
+  } else {
+    result = localJudge(key, text);
+  }
+
+  hideTyping();
+
+  let aiMsg;
+  if(result.offTopic){
+    state.offTopicCount[key] += 1;
+    if(state.offTopicCount[key] >= 3){
+      state.terminated[key] = true;
+      state.done[key] = false;
+      aiMsg = '⚠ This case review is ending because of repeated off-topic remarks. This stage will be recorded as 0 points.';
+      notifyTermination(key);
+    } else {
+      aiMsg = offTopicReply(key, state.offTopicCount[key]);
+    }
+  } else {
+    aiMsg = result.feedback;
+  }
+
+  state.transcript[key].push({role:'ai', text: aiMsg});
+  renderStageTabs();
+  renderStageArea();
+}
+
+
+/* =========================================================
+   7) Rendering
+   ========================================================= */
+function stageFinished(key){
+  return state.done[key] || state.terminated[key];
+}
+
+function renderStageTabs(){
+  document.querySelectorAll('.stage-tab').forEach(tab=>{
+    const key = tab.dataset.stage;
+    tab.classList.toggle('active', key===state.current);
+    tab.classList.toggle('done', state.done[key]);
+    tab.classList.toggle('terminated', state.terminated[key]);
+    const idx = STAGE_ORDER.indexOf(key);
+    const locked = idx>0 && !stageFinished(STAGE_ORDER[idx-1]) && !stageFinished(key);
+    tab.classList.toggle('locked', locked);
+  });
+}
+
+function renderStageArea(){
+  const key = state.current;
+  const stage = STAGES[key];
+  const area = document.getElementById('stageArea');
+
+  if(state.showFinal && STAGE_ORDER.every(k=>stageFinished(k))){
+    area.innerHTML = renderFinalScreen();
+    bindFinalScreen();
+    return;
+  }
+
+  const concepts = CLUSTERS[key];
+  const matched = state.matched[key];
+  const level = state.level[key];
+  const scoreInfo = computeStageScore(key);
+  const stageIdx = STAGE_ORDER.indexOf(key);
+  const prevKey = stageIdx > 0 ? STAGE_ORDER[stageIdx-1] : null;
+
+  area.innerHTML = `
+    <div class="stage-grid">
+      <div class="chat-panel">
+        <div class="concept-title-row">
+          <div class="concept-title">${stage.label}</div>
+          ${prevKey ? `<button class="ghost small" id="prevStageBtn">◀ View ${STAGE_SHORT[prevKey]} conversation</button>` : ''}
+        </div>
+        <div id="msgList"></div>
+        ${state.terminated[key] ? `
+          <div class="terminated-banner">
+            ⚠ This case review was ended due to repeated off-topic remarks. This stage will be recorded as 0 points.
+          </div>
+          <div class="complete-banner">
+            <span>You can move on to the next stage.</span>
+            ${STAGE_ORDER.indexOf(key) < STAGE_ORDER.length-1
+              ? `<button id="nextStageBtn">Next Stage →</button>`
+              : `<button id="toFinalBtn">Go to Final Submission →</button>`}
+          </div>
+        ` : state.done[key] ? `
+          <div class="complete-banner">
+            <span>Stage ${STAGE_SHORT[key]} complete — you can move on to the next stage.</span>
+            ${STAGE_ORDER.indexOf(key) < STAGE_ORDER.length-1
+              ? `<button id="nextStageBtn">Next Stage →</button>`
+              : `<button id="toFinalBtn">Go to Final Submission →</button>`}
+          </div>
+        ` : `
+          <div class="composer">
+            <textarea id="studentInput" placeholder="Write your answer here..."></textarea>
+            <div class="composer-row">
+              <button class="ghost" id="clearBtn" type="button">Clear</button>
+              <button class="primary" id="sendBtn" type="button">Submit Answer</button>
+            </div>
+          </div>
+        `}
+      </div>
+      <aside class="readout">
+        <div class="label">Level Reached</div>
+        <div class="level-badge">${level}<span class="of">/ 3</span></div>
+        <div class="label">Score (50% Accuracy + 50% Diligence)</div>
+        <div style="font-size:20px; font-weight:800; margin:2px 0 8px;">${scoreInfo.score}%</div>
+        <div class="bar"><div class="bar-fill" style="width:${scoreInfo.score}%"></div></div>
+        <div class="label" style="font-size:10px; margin-bottom:8px; opacity:.85;">Accuracy ${scoreInfo.accuracy}% (${scoreInfo.matchedCount}/${scoreInfo.totalConcepts}) · Diligence ${scoreInfo.diligence}% (${scoreInfo.turns} turns)</div>
+        <div class="label" style="margin-bottom:8px;">Concepts Detected</div>
+        <ul class="concept-list">
+          ${concepts.map(c=>`<li class="${matched.has(c.id)?'hit':''}"><span class="dot"></span>${c.label}</li>`).join('')}
+        </ul>
+      </aside>
+    </div>
+  `;
+
+  const msgList = document.getElementById('msgList');
+  const transcript = state.transcript[key];
+  if(transcript.length===0){
+    transcript.push({role:'ai', text:stage.start});
+  }
+  msgList.innerHTML = transcript.map(m=>`
+    <div class="msg-row"><div class="msg ${m.role==='ai'?'ai':'student'}">${escapeHtml(m.text)}</div></div>
+  `).join('');
+
+  if(prevKey){
+    document.getElementById('prevStageBtn').addEventListener('click', ()=>{
+      state.current = prevKey;
+      renderAll();
+    });
+  }
+
+  if(!stageFinished(key)){
+    document.getElementById('sendBtn').addEventListener('click', ()=>handleSend(key));
+    document.getElementById('clearBtn').addEventListener('click', ()=>{ document.getElementById('studentInput').value=''; });
+    document.getElementById('studentInput').addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' && (e.metaKey||e.ctrlKey)){ handleSend(key); }
+    });
+  } else {
+    const nextBtn = document.getElementById('nextStageBtn');
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      const idx = STAGE_ORDER.indexOf(key);
+      state.current = STAGE_ORDER[idx+1];
+      renderAll();
+    });
+    const finalBtn = document.getElementById('toFinalBtn');
+    if(finalBtn) finalBtn.addEventListener('click', ()=>{
+      state.showFinal = true;
+      renderStageArea();
+    });
+  }
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* =========================================================
+   8) Final screen + submission
+   ========================================================= */
+function renderFinalScreen(){
+  const totalWeight = STAGE_ORDER.reduce((sum,k)=> sum + (state.terminated[k] ? 0 : computeStageScore(k).score), 0) / STAGE_ORDER.length;
+  const conceptSummary = STAGE_ORDER.map(k=>{
+    if(state.terminated[k]) return `${STAGES[k].label}: (case review ended — 0 points)`;
+    const hit = CLUSTERS[k].filter(c=>state.matched[k].has(c.id)).map(c=>c.label);
+    return `${STAGES[k].label}: ${hit.length? hit.join(', ') : '(no concepts detected)'}`;
+  }).join('\n');
+
+  return `
+    <div class="final-screen">
+      <h2>Stage 3 Complete</h2>
+      <p style="color:var(--ink-soft); font-size:14px;">Average score: <strong>${totalWeight.toFixed(1)}%</strong></p>
+      <p style="font-size:13px; color:var(--ink-soft); white-space:pre-line; text-align:left; background:#F5F7FA; padding:12px 14px; border-radius:8px;">${conceptSummary}</p>
+      <div class="idbox">
+        <input id="studentName" type="text" placeholder="Name" value="${escapeHtml(state.studentName)}">
+        <input id="studentNumber" type="text" placeholder="Student ID" value="${escapeHtml(state.studentNumber)}">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:4px; flex-wrap:wrap;">
+        <button class="primary" id="submitBtn">Submit Results</button>
+        <button class="ghost" id="downloadBtn" type="button">Download Transcript (.txt)</button>
+      </div>
+      <div id="submitStatus"></div>
+      <p style="font-size:11.5px; color:var(--ink-soft); margin-top:14px;">
+        Clicking "Submit Results" automatically records your results in your instructor's Google Sheet.
+        "Download Transcript" saves this entire conversation as a text file on your own computer (separate from submission — feel free to do both).
+      </p>
+    </div>
+  `;
+}
+
+function bindFinalScreen(){
+  document.getElementById('submitBtn').addEventListener('click', submitResults);
+  document.getElementById('downloadBtn').addEventListener('click', downloadTranscript);
+}
+
+function buildTranscriptLines(){
+  const name = state.studentName || (document.getElementById('studentName')||{}).value || '';
+  const number = state.studentNumber || (document.getElementById('studentNumber')||{}).value || '';
+  const lines = [];
+  lines.push(`KKT (Korean Key Technology) Stage 3 Learning Record`);
+  lines.push(`Name: ${name}   Student ID: ${number}`);
+  lines.push(`Submitted: ${new Date().toLocaleString('en-US')}`);
+  lines.push('');
+  STAGE_ORDER.forEach(k=>{
+    lines.push(`===== ${STAGES[k].label} (Level ${state.level[k]}/3, ${state.terminated[k]?'ended (0 points)':computeStageScore(k).score+'%'}) =====`);
+    state.transcript[k].forEach(t=>{
+      lines.push(`[${t.role==='ai'?'AI':'Student'}] ${t.text}`);
+    });
+    lines.push('');
+  });
+  return { lines, name, number };
+}
+
+function downloadTranscript(){
+  const { lines, name, number } = buildTranscriptLines();
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `KKT_Stage3_EN_${name || 'student'}_${number || ''}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function submitResults(){
+  const nameInput = document.getElementById('studentName');
+  const numberInput = document.getElementById('studentNumber');
+  const studentName = nameInput.value.trim();
+  const studentNumber = numberInput.value.trim();
+  const statusEl = document.getElementById('submitStatus');
+  if(!studentName || !studentNumber){
+    statusEl.textContent = 'Please enter both your name and student ID.';
+    statusEl.style.color = 'var(--red)';
+    return;
+  }
+
+  const payload = {
+    action: 'finalSubmit',
+    case: 'KKT Stage3 EN',
+    studentName,
+    studentNumber,
+    timestamp: new Date().toISOString()
+  };
+  STAGE_ORDER.forEach(k=>{
+    payload[`stage${k}_level`] = state.level[k];
+    payload[`stage${k}_score`] = state.terminated[k] ? 0 : computeStageScore(k).score;
+    payload[`stage${k}_terminated`] = state.terminated[k];
+    payload[`concepts${k}`] = [...state.matched[k]].join('; ');
+    payload[`transcript${k}`] = state.transcript[k].map(t=>`[${t.role}] ${t.text}`).join('\n---\n');
+  });
+
+  statusEl.textContent = 'Submitting...';
+  statusEl.style.color = 'var(--ink-soft)';
+
+  fetch(GEMINI_PROXY_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify(payload)
+  }).then(res => res.json()).then(data => {
+    if(data.error){
+      statusEl.textContent = 'Submission failed: ' + (data.message || 'unknown error') + ' — please contact your instructor.';
+      statusEl.style.color = 'var(--red)';
+    } else {
+      statusEl.textContent = 'Submitted successfully. You may close this window.';
+      statusEl.style.color = 'var(--green)';
+    }
+  }).catch(()=>{
+    statusEl.textContent = 'Something went wrong during submission. Please try again.';
+    statusEl.style.color = 'var(--red)';
+  });
+}
+
+/* =========================================================
+   9) Initialization
+   ========================================================= */
+function renderAll(){
+  renderStageTabs();
+  renderStageArea();
+}
+
+document.querySelectorAll('.stage-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    if(tab.classList.contains('locked')) return;
+    state.current = tab.dataset.stage;
+    renderAll();
+  });
+});
+
+function confirmGate(){
+  const nameEl = document.getElementById('gateName');
+  const numEl = document.getElementById('gateNumber');
+  const statusEl = document.getElementById('gateStatus');
+  const name = nameEl.value.trim();
+  const number = numEl.value.trim();
+  if(!name || !number){
+    statusEl.textContent = 'Please enter both your name and student ID.';
+    return;
+  }
+  state.studentName = name;
+  state.studentNumber = number;
+  state.gateConfirmed = true;
+  statusEl.textContent = 'You can update your name/ID at any time. You\'ll be able to confirm them again at final submission.';
+  statusEl.style.color = 'var(--green)';
+  document.getElementById('idGate').classList.add('confirmed');
+}
+document.getElementById('gateConfirmBtn').addEventListener('click', confirmGate);
+
+// Name/ID can be edited any time — the state updates live as the student types
+document.getElementById('gateName').addEventListener('input', (e)=>{ state.studentName = e.target.value.trim(); });
+document.getElementById('gateNumber').addEventListener('input', (e)=>{ state.studentNumber = e.target.value.trim(); });
+
+renderAll();
+
+/* Debug/testing hook — exposes internal state for QA; harmless in production */
+window.__debug = { state, CLUSTERS, STAGES, renderAll, handleSend, geminiJudge, localJudge, isOffTopic, isTooShort, stageFinished, computeStageScore };
+</script>
+</body>
+</html>

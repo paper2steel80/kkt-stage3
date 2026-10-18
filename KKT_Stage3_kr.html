@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KKT HRD 스캐폴딩 시스템 — Stage 3</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" as="style" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jetbrains-mono@1.0.6/css/jetbrains-mono.css">
+<style>
+  :root{
+    --bg:#EDF1F5;
+    --surface:#FFFFFF;
+    --ink:#161E2B;
+    --ink-soft:#4B586A;
+    --line:#D7DEE6;
+    --steel:#2C5C8A;
+    --steel-deep:#1C3E5E;
+    --amber:#D98E2B;
+    --amber-soft:#FBEBD2;
+    --green:#3E7D58;
+    --green-soft:#E1F0E6;
+    --red:#B0442E;
+    --radius:14px;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'Pretendard', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:28px 20px 80px;}
+
+  header.top{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding-bottom:18px; margin-bottom:22px; border-bottom:2px solid var(--steel-deep);
+  }
+  header.top .brand{display:flex; align-items:baseline; gap:10px;}
+  header.top .brand .mark{
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:#fff;
+    background:var(--steel-deep); padding:3px 8px; border-radius:5px;
+  }
+  header.top h1{font-size:19px; margin:0; font-weight:800; letter-spacing:-0.01em;}
+  header.top .stagepill{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+
+  .id-gate{
+    background:var(--amber-soft); border:1px solid var(--amber); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:18px;
+  }
+  .id-gate-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .id-gate label{font-size:12.5px; color:var(--ink); display:flex; align-items:center; gap:6px; font-weight:600;}
+  .id-gate input{border:1px solid var(--line); border-radius:7px; padding:7px 10px; font-size:13.5px; width:130px;}
+  .id-gate .gate-status{font-size:12.5px; color:var(--red); font-weight:600;}
+  .id-gate.confirmed{background:var(--green-soft); border-color:var(--green);}
+  .id-gate.confirmed input{background:#fff;}
+  fieldset.locked-overlay{opacity:.4; pointer-events:none;}
+
+  .case-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:18px;
+  }
+  .case-card h2{margin:0 0 10px; font-size:16px; font-weight:800;}
+  .case-card p{margin:0 0 10px; font-size:14.5px; color:#233042;}
+  .case-card p:last-child{margin-bottom:0;}
+  .dilemma{
+    border-left:3px solid var(--amber); background:var(--amber-soft);
+    padding:12px 14px; border-radius:8px; font-size:14px; margin-top:10px;
+  }
+
+  .people{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px;}
+  .person{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px;
+  }
+  .person .avatar{
+    width:44px; height:44px; border-radius:50%; background:#DEE9F2;
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; margin-bottom:10px;
+  }
+  .person h3{margin:0 0 2px; font-size:14.5px; font-weight:800;}
+  .person .role{font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
+  .person .bg{font-size:12.5px; color:#3A4756; line-height:1.6; margin:0 0 10px;}
+  .person .voices{font-size:13px; color:#233042; border-top:1px dashed var(--line); padding-top:8px; margin-top:8px;}
+  .person .voices blockquote{margin:0 0 8px; padding-left:10px; border-left:2px solid var(--steel); font-style:italic;}
+
+  .stage-tabs{display:flex; gap:8px; margin-bottom:16px;}
+  .stage-tab{
+    flex:1; text-align:center; padding:10px 6px; border-radius:10px;
+    background:#DEE5EC; color:var(--ink-soft); font-weight:700; font-size:13px;
+    border:1px solid transparent; cursor:pointer; position:relative;
+  }
+  .stage-tab .sub{display:block; font-weight:500; font-size:11px; margin-top:2px;}
+  .stage-tab.active{background:var(--steel-deep); color:#fff;}
+  .stage-tab.done{background:var(--green-soft); color:var(--green); border-color:var(--green);}
+  .stage-tab.terminated{background:#FBE4E0; color:var(--red); border-color:var(--red);}
+  .stage-tab.locked{cursor:not-allowed; opacity:.55;}
+
+  .stage-grid{display:grid; grid-template-columns:1fr 260px; gap:16px; align-items:start;}
+  @media (max-width:760px){ .stage-grid{grid-template-columns:1fr;} .people{grid-template-columns:1fr;} }
+
+  .chat-panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; min-height:420px; display:flex; flex-direction:column;
+  }
+  .concept-title{font-size:13px; color:var(--ink-soft); font-family:var(--mono); margin-bottom:10px;}
+  .concept-title-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:2px;}
+  .concept-title-row .concept-title{margin-bottom:8px;}
+  button.ghost.small{padding:5px 10px; font-size:11.5px; border-radius:6px;}
+  .terminated-banner{
+    background:#FBE4E0; border:1px solid var(--red); color:var(--red);
+    padding:14px 16px; border-radius:10px; font-size:14px; font-weight:700; margin-top:14px;
+  }
+  .msg{max-width:88%; padding:12px 14px; border-radius:12px; font-size:14.5px; margin-bottom:12px; white-space:pre-wrap;}
+  .msg.ai{background:#EEF3F8; border:1px solid #D9E4EE; border-top-left-radius:3px; align-self:flex-start;}
+  .msg.student{background:var(--steel-deep); color:#fff; border-top-right-radius:3px; align-self:flex-end; margin-left:auto;}
+  .msg-row{display:flex;}
+  .composer{margin-top:auto; padding-top:14px; border-top:1px solid var(--line);}
+  textarea{
+    width:100%; min-height:78px; resize:vertical; border:1px solid var(--line); border-radius:10px;
+    padding:10px 12px; font-family:var(--sans); font-size:14px; outline:none;
+  }
+  textarea:focus{border-color:var(--steel);}
+  .composer-row{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;}
+  .charcount{font-size:11.5px; color:var(--ink-soft); font-family:var(--mono);}
+  .charcount.ok{color:var(--green); font-weight:700;}
+  button.primary{
+    background:var(--steel-deep); color:#fff; border:none; padding:9px 18px;
+    border-radius:8px; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+  button.primary:hover{background:var(--steel);}
+  button.ghost{
+    background:transparent; color:var(--ink-soft); border:1px solid var(--line);
+    padding:9px 14px; border-radius:8px; font-size:13px; cursor:pointer;
+  }
+  button:disabled{opacity:.5; cursor:not-allowed;}
+
+  .readout{
+    background:var(--steel-deep); color:#EAF1F8; border-radius:var(--radius);
+    padding:16px; font-family:var(--mono); position:sticky; top:16px;
+  }
+  .readout .label{font-size:10.5px; letter-spacing:.08em; color:#9FB6CB; text-transform:uppercase;}
+  .readout .level-badge{
+    font-size:34px; font-weight:800; margin:2px 0 4px; display:flex; align-items:baseline; gap:6px;
+  }
+  .readout .level-badge .of{font-size:13px; color:#9FB6CB;}
+  .readout .bar{height:6px; background:#294D6E; border-radius:4px; overflow:hidden; margin:10px 0 16px;}
+  .readout .bar-fill{height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
+  .readout .concept-list{list-style:none; padding:0; margin:0; font-size:12px;}
+  .readout .concept-list li{
+    display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #26466A; color:#C4D5E5;
+  }
+  .readout .concept-list li:last-child{border-bottom:none;}
+  .readout .dot{width:8px; height:8px; border-radius:50%; background:#3E5C7C; flex-shrink:0;}
+  .readout .concept-list li.hit .dot{background:#6FE0A0;}
+  .readout .concept-list li.hit{color:#fff;}
+
+  .complete-banner{
+    background:var(--green-soft); border:1px solid var(--green); color:var(--green);
+    padding:14px 16px; border-radius:10px; font-size:14px; font-weight:700; margin-top:14px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .complete-banner button{background:var(--green); color:#fff; border:none; padding:8px 14px; border-radius:7px; font-size:13px; cursor:pointer; font-weight:700;}
+
+  .final-screen{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px; text-align:center;}
+  .final-screen h2{font-size:20px; margin-top:0;}
+  .idbox{display:flex; gap:8px; justify-content:center; margin:16px 0;}
+  .idbox input{border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:14px; width:220px;}
+  #submitStatus{font-size:13px; color:var(--ink-soft); margin-top:10px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark">KKT · HRD-ITS</span>
+      <h1>KKT(Korean Key Technology) HRD 학습 시스템</h1>
+    </div>
+    <span class="stagepill">Stage 3 — 훈련설계·훈련방법·훈련평가(Kirkpatrick·COMA)</span>
+  </header>
+
+  <section class="id-gate" id="idGate">
+    <div class="id-gate-row">
+      <label>이름 <input id="gateName" type="text" placeholder="예: 홍길동"></label>
+      <label>학번 <input id="gateNumber" type="text" placeholder="예: 2026001"></label>
+      <button class="primary" id="gateConfirmBtn" type="button">확인하고 시작하기</button>
+      <span id="gateStatus" class="gate-status"></span>
+    </div>
+  </section>
+
+  <section class="case-card">
+    <h2>산업 배경</h2>
+    <p>KKT(Korean Key Technology)는 모바일 메신저와 커머스·콘텐츠 플랫폼을 주력 사업으로 하는 국내 IT기업으로, 창업 15년차·직원 4,000명 규모로 성장했다. 그동안 매년 정기 공채로 신입 개발자·기획자를 채용하고, 지역대학과 연계한 부트캠프형 자체 인재양성 프로그램을 운영해왔다.</p>
+    <p>2025년 하반기, 경영진은 생성형 AI가 개발·기획·운영 업무 전반을 근본적으로 바꿔놓을 것이라 판단하고 "AI-네이티브 조직으로의 전환"을 선언한다. 이와 함께 기존의 정기 공채를 폐지하고 필요 역량 중심의 수시채용으로 전환하며, 승진·보상 체계에도 AI 활용 역량을 반영하겠다고 밝힌다. 문제는 이 선언이 구체적 실행계획 없이 먼저 발표되었다는 점이다.</p>
+    <div class="dilemma">
+      <strong>핵심 딜레마 —</strong> HRD팀에는 "3개월 안에 전사 AI역량 교육 프로그램을 만들고, 그 효과를 입증할 평가체계까지 갖추라"는 임무가 떨어진다. HRD 기획팀 정카카는 이 딜레마를 순서대로 풀어가야 한다 — 요구분석 없이 콘텐츠부터 정하려는 조직의 조급함(설계), 집체훈련·자기개발·OJT 중 무엇을 어떻게 조합할지(방법), 그리고 만족도 조사만으로 "효과가 있었다"고 결론내리려는 성급함과 그것만으로는 설명되지 않는 개인차(평가)까지. 이 사례의 핵심은 누가 옳은가의 갈등이 아니라, 처음부터 끝까지 제대로 된 교육훈련 프로그램을 설계하고 평가하는 과정 그 자체다.
+    </div>
+  </section>
+
+  <section class="people">
+    <div class="person" data-person="1">
+      <div class="avatar">🧑‍💼</div>
+      <h3>정카카</h3>
+      <div class="role">HRD 기획팀 · 5년차</div>
+      <p class="bg">경영진의 "AI-네이티브 조직 전환" 선언 직후, "3개월 안에 전사 AI역량 교육 프로그램을 만들고 효과까지 입증하라"는 임무를 받은 실무 책임자. "일단 콘텐츠부터 만들자"는 조직의 압박 속에서도 ADDIE의 각 단계를 순서대로 밟아가려 하며, 평가체계 역시 만족도 조사에 머무르지 않고 Kirkpatrick·COMA까지 정교화하려 한다.</p>
+      <div class="voices">
+        <blockquote>"다들 뭘 가르칠지부터 물어보시는데, 저는 아직 우리가 뭘 모르는지도 모르겠어요. 순서가 잘못된 것 같은데, 이걸 어떻게 설명해야 할까요."</blockquote>
+        <blockquote>"강기술 씨, 만족도 조사 결과 좋았다고 보고서 쓰려던 거 잠깐만요. 경영진이 원하는 건 '좋았다'가 아니라 '바뀌었냐'는 거예요."</blockquote>
+      </div>
+    </div>
+    <div class="person" data-person="2">
+      <div class="avatar">👨‍💻</div>
+      <h3>강기술</h3>
+      <div class="role">백엔드 시니어 개발자 · 10년차</div>
+      <p class="bg">"진짜 실력은 실전에서 프로젝트를 굴리면서 는다"는 신념을 가진 베테랑. 액션러닝과 자기개발을 통한 학습을 선호하며, 체계화된 집체훈련에는 회의적이다. 훈련이 시작된 이후에도 "알아서 공부하는 편이 낫다"고 말하지만, 정작 배운 것을 실제 업무(코드리뷰 등)에 적용하는 데는 소극적인 모습을 보인다.</p>
+      <div class="voices">
+        <blockquote>"저는 이미 AI 도구 꽤 씁니다. 근데 후배들 중에는 아예 안 써본 친구들도 있어요. 다 같이 특강 들으라는 게 맞나 싶어요. 저는 그냥 알아서 찾아서 하는 게 편한데요."</blockquote>
+        <blockquote>"교육 다 듣긴 했는데... 사실 코드리뷰 할 때 AI 도구 쓰는 게 아직 손에 안 익어서 예전 방식으로 하게 되더라고요. 왜 안 쓰게 되는지 저도 잘 모르겠어요."</blockquote>
+      </div>
+    </div>
+    <div class="person" data-person="3">
+      <div class="avatar">👩‍💻</div>
+      <h3>오개발</h3>
+      <div class="role">프론트엔드 주니어 개발자 · 1년차</div>
+      <p class="bg">정기공채 마지막 기수로 입사해 회사의 부트캠프형 온보딩을 경험했지만, 이제 그 체계 자체가 흔들리는 것을 지켜보는 신입. 구조화된 지도 없이 "알아서 AI 써보라"는 식의 훈련방식에 불안을 느끼며, 첫 만족도 조사에서 "유익했다"고 답했지만 그것이 무엇을 의미하는지 스스로 정리하지 못한 채 "성공적이었다"고 성급히 판단한다.</p>
+      <div class="voices">
+        <blockquote>"저는 뭘 모르는지도 몰라서... 그냥 회사에서 정해주는 대로 따라가려고 했는데, 이것도 순서가 있는 거예요?"</blockquote>
+        <blockquote>"교육 끝나고 설문 냈는데 다 좋았다고 썼어요. 진짜 유익했거든요. 근데 그거면 된 거 아니에요? 뭘 더 봐야 하는지 모르겠어요."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <nav class="stage-tabs" id="stageTabs">
+    <div class="stage-tab active" data-stage="A">3-A<span class="sub">훈련설계</span></div>
+    <div class="stage-tab locked" data-stage="B">3-B<span class="sub">훈련방법</span></div>
+    <div class="stage-tab locked" data-stage="C1">3-C1<span class="sub">훈련평가 기본설계</span></div>
+    <div class="stage-tab locked" data-stage="C2">3-C2<span class="sub">평가지표 심화설계</span></div>
+  </nav>
+
+  <div id="stageArea"></div>
+
+</div>
+
+<script>
+/* =========================================================
+   1) 케이스 상황연결 키
+   ========================================================= */
+const COOC_NAMES = ['정카카','강기술','오개발','KKT'];
+function normalize(t){ return (t||'').toLowerCase(); }
+function hasCooc(text){
+  const n = normalize(text);
+  return COOC_NAMES.some(x => n.includes(x.toLowerCase()));
+}
+function detectConcept(text, concept){
+  const norm = normalize(text);
+  for(const kw of concept.keywords){
+    const kwNorm = kw.toLowerCase();
+    const idx = norm.indexOf(kwNorm);
+    if(idx !== -1){
+      const s = Math.max(0, idx-10), e = Math.min(norm.length, idx+kwNorm.length+10);
+      const win = norm.slice(s,e);
+      const neg = (concept.negations||[]).some(x=>win.includes(x));
+      if(!neg) return true;
+    }
+  }
+  return false;
+}
+const SOLUTION_WORDS = ['설계','제안','제도','방안','만들','도입','운영','트랙','체계','필요','해야','되어야','방법','마련','구축','반영','바꾸','재설계','개선','추진','수립','정리해야','제시','조합','매칭'];
+function hasSolutionIntent(text){
+  const n = normalize(text);
+  return SOLUTION_WORDS.some(w=>n.includes(w));
+}
+const IDK_PATTERNS = ['모르겠','글쎄','패스','몰라요','모름','모르곘','노답','그냥요'];
+function isLowEffort(text){
+  const t = (text||'').trim();
+  if(t.length < 6) return true;
+  const n = normalize(t);
+  return IDK_PATTERNS.some(p=>n.includes(p));
+}
+const MIN_ANSWER_LENGTH = 20; // "성의 있는 답변"의 최소선일 뿐, 목표 분량을 강제하는 기준은 아님
+function isTooShort(text){
+  return (text||'').trim().length < MIN_ANSWER_LENGTH;
+}
+const OFFTOPIC_PATTERNS = [
+  '너는 누구','넌 누구','너 누구','넌 뭐야','너 뭐야','정체가 뭐','너의 정체',
+  '네가 다 답','답을 다 말해','정답을 말해','답을 알려줘','답 알려줘','정답 알려줘',
+  '노래','잘해?','잘하니','재밌는 얘기','심심해','너 몇 살','너 나이',
+  '너 남자','너 여자','좋아하는 음식','너의 취미','너 애인','너 사랑'
+];
+function isOffTopic(text){
+  const n = normalize(text);
+  return OFFTOPIC_PATTERNS.some(p=>n.includes(p));
+}
+function offTopicReply(key, count){
+  const firstLine = STAGES[key].start.split('\n')[0];
+  let msg = `이 케이스와 관련 없는 이야기네요. 다시 KKT 사례로 집중해볼까요?\n\n${firstLine}`;
+  if(count === 2){
+    msg += `\n\n⚠ 이런 이탈이 한 번 더 반복되면 이 사례검토는 종료되고 0점으로 기록됩니다.`;
+  }
+  return msg;
+}
+
+/* =========================================================
+   2) 개념 클러스터 (Stage3 키워드클러스터 마스터 반영)
+   ========================================================= */
+const CLUSTERS = {
+  A: [
+    {id:'addie', label:'ADDIE 모델',
+     keywords:['addie','analysis','design','development','implementation','evaluate','애디모델','교수설계모형','분석설계개발실행평가',
+       '순서대로 설계','분석부터 시작','콘텐츠보다 진단이 먼저','다섯 단계로 나눠서','체계적으로 짜야','아디','어디모델','애드아이'],
+     negations:['상관없','안 중요','무의미'],
+     guide:'ADDIE는 Analysis(분석)→Design(설계)→Development(개발)→Implementation(실행)→Evaluation(평가)의 5단계 프레임워크입니다. 지금 KKT는 어느 단계부터 건너뛰려 하고 있을까요?',
+     answer:'KKT는 Analysis 없이 Design·Development 단계(특강 콘텐츠 제작)부터 시작하려 하고 있어, ADDIE의 순서를 건너뛰고 있습니다.'},
+    {id:'needsanalysis', label:'Needs Analysis (요구분석)',
+     keywords:['needs analysis','need','gap analysis','요구분석','니즈분석','격차분석','cause analysis','desired state','current state',
+       'training is not a cure-all','이상과 현실의 차이','뭐가 부족한지도 모르는데','원인부터 확인해야','훈련이 답이 아닐 수도','니즈어낼러시스','니즈애널리시스'],
+     negations:['필요없','상관없','진단 안 해도'],
+     guide:'Need = 이상 상태(Desired State) – 현재 상태(Current State)입니다. 강기술과 오개발의 "현재 상태"가 다를 텐데, 이걸 먼저 확인해야 하지 않을까요?',
+     answer:'강기술(시니어)과 오개발(주니어)은 AI역량의 현재 상태가 서로 다르므로, 콘텐츠를 정하기 전에 이 격차부터 확인하는 Needs Analysis가 필요합니다.'},
+    {id:'needsmethod', label:'Needs Analysis 방법',
+     keywords:['survey','focus group interview','individual interview','observation','existing data analysis','설문','포커스그룹인터뷰','개별인터뷰',
+       '관찰','기존자료분석','fgi','직접 물어보는 방법','모아놓고 인터뷰','현장에서 지켜보기','기존 데이터부터 살펴보기','포커스그룹','서베이','옵저베이션'],
+     negations:['상관없','아무 방법이나'],
+     guide:'요구를 진단하는 방법에는 설문, 포커스그룹 인터뷰, 개별 인터뷰, 관찰, 기존자료분석이 있습니다. KKT 상황에는 어떤 방법이 적합할까요?',
+     answer:'직군별 포커스그룹 인터뷰나 기존 성과데이터 분석을 통해 강기술·오개발이 속한 그룹별 AI역량 격차를 구체적으로 진단할 수 있습니다.'},
+    {id:'threeclass', label:'훈련 방법의 3분류',
+     keywords:['group training','on-the-job training','self development','집체훈련','현장훈련','자기개발','classroom training','independent learning',
+       '모아서 가르치는 방식','일하면서 배우는 방식','스스로 학습하는 방식','세 가지 큰 갈래','그룹트레이닝','오제이티','셀프디벨롭먼트'],
+     negations:['상관없','다 똑같은'],
+     guide:'훈련방법은 집체훈련·OJT·자기개발의 3대 유형으로 나뉩니다. 요구분석 결과가 이 중 어느 방향과 연결될까요?',
+     answer:'요구분석 결과 직군별 격차가 다르게 나타났으므로, 집체훈련·OJT·자기개발 중 하나로 통일하기보다 대상별로 조합해야 합니다.'}
+  ],
+  B: [
+    {id:'grouptraining', label:'집체훈련 (Group Training)',
+     keywords:['group training','집체훈련','classroom training','모아서 가르치는 방식','한 번에 전달','전 직원 대상 특강','공통 내용을 한번에','다 같이 모아서'],
+     negations:['상관없','필요없'],
+     guide:'별도 장소에 모아 집단으로 지도하는 방식입니다. AI 정책·가이드라인처럼 전사 공통 내용에 적합한데, KKT는 어디에 쓸 수 있을까요?',
+     answer:'AI 정책·윤리가이드라인 같은 전사 공통 내용은 집체훈련으로 한 번에 전달하는 것이 효율적입니다.'},
+    {id:'selfdev', label:'자기개발 (Self Development)',
+     keywords:['self development','자기개발','independent learning','스스로 학습하는 방식','알아서 공부','각자에게 맡기','자기주도','셀프디벨롭먼트'],
+     negations:['상관없','필요없'],
+     guide:'학습자가 스스로 목표·속도·방법을 정하는 방식입니다. 강기술처럼 이미 자기주도성이 높은 인력에게는 어떻게 지원할 수 있을까요?',
+     answer:'강기술처럼 자기주도성이 높은 시니어에게는 학습플랫폼 구독 지원 등으로 자기개발을 뒷받침하는 것이 효과적입니다.'},
+    {id:'ojt', label:'OJT (On-the-Job Training) 정의',
+     keywords:['on-the-job training','ojt','현장훈련','직장내훈련','training conducted during work performance','일하면서 동시에 배우는',
+       '업무현장에서 이루어지는','따로 모아놓고 가르치지 않는','일과 학습이 같은 공간','오제이티','온더잡'],
+     negations:['상관없','아니다'],
+     guide:'OJT는 "업무수행 과정 중에 실시되는 훈련"입니다. 집체훈련과 무엇이 다를까요?',
+     answer:'OJT는 별도 장소에 모아 가르치는 집체훈련과 달리, 학습과 실제 업무수행이 동시에 같은 공간에서 일어난다는 점이 다릅니다.'},
+    {id:'jobrotation', label:'직무순환 (Job Rotation)',
+     keywords:['job rotation','직무순환','rotation program','여러 부서를 돌아가며','순환배치','부서를 옮겨다니며','잡로테이션'],
+     negations:['필요없','무관'],
+     guide:'일정기간 여러 직무를 순환하며 경험을 쌓는 방법입니다. 관리자급에게 어떻게 활용할 수 있을까요?',
+     answer:'직무순환은 다양한 업무를 경험시켜 관리역량을 개발하는 데 활용할 수 있습니다.'},
+    {id:'mentoring', label:'멘토링 (Mentoring)',
+     keywords:['mentoring','mentor','멘토링','멘토제도','developmental relationship','role model','noe','선배가 도와주는','심리적 지지','조직적응을 돕는','멘터링'],
+     negations:['상관없','필요없'],
+     guide:'멘토가 멘티의 조직적응을 돕는 발전적 관계입니다(Noe, 1988). 오개발 같은 신입에게 어떻게 적용할 수 있을까요?',
+     answer:'오개발 같은 신입에게는 멘토링을 통해 조직적응과 심리적 지지를 제공할 수 있습니다.'},
+    {id:'coaching', label:'코칭 (Coaching)',
+     keywords:['coaching','coach','코칭','코칭제도','performance management tool','accountability','상사가 성과를 지도',
+       '책임지고 결과를','관리자가 이끌어주는','성과관리 전략도구','코우칭'],
+     negations:['필요없','무관'],
+     guide:'개인이 성과에 책임지고 결과를 내도록 독려하는 과정입니다. 관리자급에게 어떻게 연계할 수 있을까요?',
+     answer:'관리자급에게는 성과관리와 연계된 코칭이 적합합니다.'},
+    {id:'actionlearning', label:'액션러닝 (Action Learning)',
+     keywords:['action learning','l=p+q+r+i','액션러닝','실행학습','programmed knowledge','questioning','reflection','implementation',
+       '실제 문제를 풀면서','소그룹이 진짜 업무를','일과 학습의 통합','질문하고 성찰하며','엑션러닝'],
+     negations:['상관없','무관'],
+     guide:'소집단이 실제 업무문제를 해결하며 배우는 방법입니다(L=P+Q+R+I). 강기술 같은 시니어에게 어떻게 적용할 수 있을까요?',
+     answer:'강기술 같은 시니어에게는 실제 AI적용 프로젝트를 맡기는 액션러닝이 적합합니다.'},
+    {id:'kmgmt', label:'지식경영 (Knowledge Management)',
+     keywords:['knowledge management','km','지식경영','지식관리','knowledge intranet','knowledge sharing system','노하우를 공유하는 시스템',
+       '지식을 축적하고 나누는','사내 지식 인트라넷','정보를 모아두는 체계','날리지매니지먼트'],
+     negations:['필요없','무관'],
+     guide:'조직구성원의 지식을 축적·공유하는 시스템입니다. 개인의 학습을 조직 전체로 확산하려면 무엇이 필요할까요?',
+     answer:'각 개인이 익힌 AI 활용 노하우를 지식경영 체계로 축적·공유해야 조직 전체의 자산이 됩니다.'},
+    {id:'sojt', label:'구조화된 OJT (S-OJT)',
+     keywords:['structured on-the-job training','s-ojt','구조화된현장훈련','에스오제이티','pre-planned training','one-on-one training',
+       '사전에 계획된 훈련','숙련자가 초보자를 1대1로','체계적으로 짜여진 현장훈련','목표가 명확한 현장교육'],
+     negations:['상관없','무관'],
+     guide:'사전에 계획된 1:1 현장훈련입니다. 오개발 같은 신입에게 왜 필요할까요?',
+     answer:'오개발 같은 신입에게는 목표가 명확하고 숙련자가 1:1로 지도하는 구조화된 OJT(S-OJT)가 필요합니다.'}
+  ],
+  C1: [
+    {id:'trainingeval', label:'훈련평가 정의',
+     keywords:['training evaluation','훈련평가','교육평가','value/contribution assessment','교육의 가치를 사정하는','훈련이 도움이 됐는지','훈련이 성과에 기여했는지'],
+     negations:['필요없','무관'],
+     guide:'L&D 전문가와 조직이 훈련의 가치를 사정하는 과정입니다. 오개발의 판단은 이 평가를 다 마친 걸까요?',
+     answer:'오개발의 만족도 보고는 훈련평가의 일부일 뿐, 전체를 다 마친 것이 아닙니다.'},
+    {id:'processeval', label:'과정평가 (Process Evaluation)',
+     keywords:['process evaluation','과정평가','형성평가','formative evaluation','delivered as designed','설계대로 전달됐는지',
+       '진행 중에 점검하는','전달 전·중에 살펴보는','계획대로 진행됐는지'],
+     negations:['필요없','무관'],
+     guide:'훈련이 설계대로 전달됐는지 확인하는 형성평가입니다.',
+     answer:'과정평가는 훈련이 설계대로 전달됐는지를 점검하는 평가입니다.'},
+    {id:'outcomeeval', label:'결과평가 개요 (Outcome Evaluation)',
+     keywords:['outcome evaluation','결과평가','총괄평가','summative evaluation','reaction/behavior/results','목표를 달성했는지',
+       '반응·행동·성과','최종 결과를 평가','효과가 있었는지'],
+     negations:['필요없','무관'],
+     guide:'결과평가는 반응·직무행동·조직성과의 3개 층위로 구성됩니다. 오개발이 본 것은 이 중 어디일까요?',
+     answer:'결과평가는 반응·직무행동·조직성과 3개 층위로 구성되며, 오개발은 그중 반응 층위만 확인했습니다.'},
+    {id:'reaction', label:'반응 측정 (Measuring Reactions)',
+     keywords:['measuring reactions','reaction','반응측정','만족도조사','morgan','casper','happy sheets','만족했는지','좋았는지 확인',
+       '유익했다고 느꼈는지','반응조사 결과','해피시트'],
+     negations:['필요없','무관'],
+     guide:'만족도 조사가 대표적인 반응 측정입니다. 반응이 좋다는 것과 효과가 있다는 것은 같은 질문일까요?',
+     answer:"'유익했다'는 응답은 반응측정일 뿐이며, 효과(직무행동·조직성과)가 있었다는 것과는 다른 질문입니다."},
+    {id:'jobbehavior', label:'직무행동 평가 (Job Behavior)',
+     keywords:['job behavior','직무행동평가','행동변화측정','ksa application','behavior change','실제로 업무에 적용했는지',
+       '배운 걸 현장에서 쓰는지','행동이 바뀌었는지','현업 적용 여부','잡비헤이비어'],
+     negations:['상관없','무관'],
+     guide:'KSA의 직무 적용을 자기보고·관찰(주관적)이나 조직 기록자료(객관적)로 측정합니다. KKT에서 어떻게 확인할 수 있을까요?',
+     answer:'강기술이 실제로 AI도구를 코드리뷰에 쓰는지 관찰하거나 자기보고 설문으로 직무행동을 확인할 수 있습니다.'},
+    {id:'orgresults', label:'조직성과 평가 (Organizational Results)',
+     keywords:['organizational results','조직성과평가','조직결과','kpi','macro performance indicators','회사 성과에 기여했는지',
+       '매출·생산성 등 숫자로','조직 전체에 미친 효과','오거니제이셔널리절트'],
+     negations:['상관없','무관'],
+     guide:'생산성·처리속도 같은 조직 KPI로 측정합니다. KKT의 개발조직에서는 어떤 지표를 볼 수 있을까요?',
+     answer:'코드리뷰 소요시간이나 버그 발생률 같은 지표가 개선됐는지로 조직성과를 확인할 수 있습니다.'}
+  ],
+  C2: [
+    {id:'kirkpatrick', label:'Kirkpatrick 평가모델 개요',
+     keywords:['kirkpatrick','four levels','커크패트릭모델','4단계평가모형','reaction-learning-behavior-results','네 단계로 나눠서 평가',
+       '반응부터 성과까지 순차적으로','단계별로 올라가는 평가체계','커크패트릭ㄱ'],
+     negations:['상관없','무관'],
+     guide:'Level 1(반응)→2(학습)→3(직무행동)→4(조직성과)의 순차적 4단계 모델입니다. 3-C1의 체계와 어떻게 대응될까요?',
+     answer:'3-C1에서 다룬 반응·직무행동·조직성과 평가를 Kirkpatrick의 공식 4단계 프레임워크로 재구성할 수 있습니다.'},
+    {id:'level1', label:'Kirkpatrick Level 1 (Reaction)',
+     keywords:['level 1','reaction','레벨1','반응단계','happy sheets','satisfaction','만족도를 확인하는 단계','훈련이 좋았는지 묻는 단계','첫 번째 단계','레벨원'],
+     negations:['상관없','무관'],
+     guide:'Level 1은 만족도를 확인하는 반응 단계입니다.',
+     answer:'Level 1은 만족도조사로 측정하는 반응 단계입니다.'},
+    {id:'level2', label:'Kirkpatrick Level 2 (Learning)',
+     keywords:['level 2','learning','레벨2','학습단계','pre/post test','knowledge gain','배운 내용을 이해했는지','지식이 늘었는지','두 번째 단계','레벨투'],
+     negations:['상관없','무관'],
+     guide:'Level 2는 사전-사후 테스트로 지식·역량 증가를 측정하는 단계입니다.',
+     answer:'Level 2는 사전사후 테스트로 학습 여부를 측정하는 단계입니다.'},
+    {id:'level3', label:'Kirkpatrick Level 3 (Job Behavior)',
+     keywords:['level 3','job behavior','레벨3','행동단계','360-degree feedback','on-the-job application','실제 적용했는지',
+       '현업에서 행동이 바뀌었는지','세 번째 단계','레벨쓰리'],
+     negations:['상관없','무관'],
+     guide:'Level 3은 관찰·인터뷰·360도 피드백으로 실제 적용 여부를 측정합니다. 강기술의 사례를 어떻게 측정할까요?',
+     answer:'강기술이 실제로 AI도구를 업무에 적용하는지 관찰이나 360도 피드백으로 Level 3을 측정할 수 있습니다.'},
+    {id:'level4', label:'Kirkpatrick Level 4 (Organizational Results)',
+     keywords:['level 4','organizational results','레벨4','결과단계','acid test','business kpi','회사 성과로 이어졌는지','최종 검증 단계','네 번째 단계','레벨포'],
+     negations:['상관없','무관'],
+     guide:'Level 4는 조직 KPI로 측정하는 "최종 검증" 단계입니다.',
+     answer:'Level 4는 처리속도 등 조직 KPI로 측정하는 최종 검증 단계입니다.'},
+    {id:'coma', label:'COMA 모델',
+     keywords:['coma','cognitive','organisational environment','motivation','attitude','코마모델','인지-조직환경-동기-태도',
+       'diagnostic evaluation approach','왜 어떤 사람은 적용하고','인지·환경·동기·태도까지 진단하는','더 깊이 들여다보는 평가틀','코마모델ㄴ'],
+     negations:['상관없','무관'],
+     guide:'Kirkpatrick이 설명 못하는 "왜"를 인지·조직환경·동기·태도 4개 변수로 진단하는 모델입니다. 강기술과 오개발에게 각각 어떻게 대입할 수 있을까요?',
+     answer:'강기술은 인지는 있지만 조직환경 지원이 부족해서, 오개발은 동기는 있지만 태도(자신감)가 부족해서 적용하지 못할 수 있습니다.'}
+  ]
+};
+
+/* =========================================================
+   3) 스테이지별 스크립트
+   ========================================================= */
+const STAGES = {
+  A: {
+    label:'Stage 3-A · 훈련설계 (ADDIE·요구분석)',
+    start: `KKT는 'AI-네이티브 조직 전환'을 선언했고, 경영진은 3개월 안에 전사 AI역량 교육 프로그램을 만들라고 요구합니다. 현업 부서에서는 이미 'AI 프롬프트 작성법 특강부터 열어달라'고 요청한 상태입니다.
+
+여러분이 정카카라면, 지금 곧바로 특강 콘텐츠 개발에 들어가는 것에 대해 어떻게 판단하고, 무엇을 먼저 해야 한다고 제안하시겠습니까?
+
+아래 개념을 최소 1개 이상 활용해 구체적으로 설명해 주세요.
+(ADDIE 모델, Needs Analysis, Needs Analysis 방법, 훈련방법의 3분류)`,
+    levelMsg: {
+      1: `정확한 용어입니다. 그런데 지금 KKT에는 '무엇을 분석해야 하는지'조차 정의되어 있지 않습니다. 정카카가 실제로 무엇을 확인해야 할지 구체적으로 설명해볼 수 있을까요?`,
+      2: `좋은 진단입니다. 그 격차를 확인하는 방법에도 여러 가지가 있습니다. 그리고 그 결과에 따라 어떤 훈련 방향(집체훈련/OJT/자기개발)으로 갈지도 생각해보세요.`,
+      3: `훌륭한 통합입니다. Stage 3-A를 완료합니다.`
+    },
+    hints: {
+      0: [
+        `'나중에 보완'하려면 지금 무엇이 부족한지부터 알아야겠죠. 훈련을 설계하기 전에 반드시 거쳐야 하는 첫 단계를 부르는 개념이 있었는데, 떠오르시나요?`,
+        `힌트를 더 드릴게요 — ADDIE는 Analysis(분석)→Design(설계)→Development(개발)→Implementation(실행)→Evaluation(평가)의 5단계로 구성됩니다. 지금 KKT는 이 중 어느 단계부터 건너뛰려 하고 있을까요?`,
+        `조금 더 직접적으로 드릴게요 — 'ADDIE'와 'Analysis'라는 용어를 답변에 포함하고, 지금 KKT가 왜 Analysis를 건너뛰면 안 되는지 한 문장으로 적어보세요.`
+      ],
+      1: [
+        `정확한 용어입니다. 그런데 지금 KKT에는 '무엇을 분석해야 하는지'조차 정의되어 있지 않습니다. 정카카가 실제로 무엇을 확인해야 할지 구체적으로 설명해볼 수 있을까요?`,
+        `힌트를 더 드릴게요 — Need = 이상 상태(Desired State) – 현재 상태(Current State)입니다. 강기술과 오개발처럼 직군·연차별로 AI역량의 '현재 상태'가 다를 텐데, 이걸 어떻게 확인할 수 있을까요?`,
+        `조금 더 직접적으로 드릴게요 — 'Needs Analysis'라는 용어와 함께, 강기술·오개발의 격차를 확인할 구체적 방법(설문/인터뷰/관찰 중 하나)을 답변에 넣어보세요.`
+      ],
+      2: [
+        `좋은 진단입니다. 그 격차를 확인하는 방법에도 여러 가지가 있습니다. 설문, 인터뷰, 관찰 중 지금 KKT 상황에는 어떤 방법이 가장 적합할까요?`,
+        `힌트를 더 드릴게요 — Survey·Focus Group Interview·Individual Interview·Observation·Existing Data Analysis 중 하나를 선택하고, 그 결과가 이후 어떤 훈련방법(집체훈련/OJT/자기개발)을 선택할 근거가 되는지 연결해보세요.`,
+        `조금 더 직접적으로 드릴게요 — 구체적인 진단방법 1개와, '훈련방법의 3분류' 중 어느 쪽으로 이어질지를 모두 답변에 적어보세요.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 2,
+    requireConcept: 'needsanalysis',
+    standardSummary: `KKT는 'AI-네이티브 조직 전환'을 먼저 선언한 뒤 구체적인 교육설계 없이 콘텐츠부터 만들려 했습니다. 이는 ADDIE 모델의 첫 단계인 Analysis(분석)를 건너뛴 것으로, Design·Development를 Analysis보다 앞세우는 순서상의 오류였습니다. Needs Analysis는 이상 상태와 현재 상태의 격차(Need = Desired State – Current State)를 확인하는 과정이며, 'Training is not a cure-all'이라는 원칙처럼 격차를 정확히 진단하지 않은 채 훈련을 설계하면 엉뚱한 해법이 나올 위험이 있습니다. 강기술(시니어)과 오개발(주니어)처럼 직군·연차별로 필요한 역량의 성격이 전혀 다르다는 것을 확인하려면 Survey·Focus Group Interview·Individual Interview·Observation·Existing Data Analysis 중 상황에 맞는 방법을 선택해야 하며, 이 진단 결과가 이후 어떤 훈련방법(집체훈련/OJT/자기개발)을 선택할지의 근거가 됩니다.`
+  },
+  B: {
+    label:'Stage 3-B · 훈련방법 (집체훈련·OJT·자기개발)',
+    start: `3-A에서의 요구분석 결과, 신입 개발자(오개발 유형)와 시니어 개발자(강기술 유형), 관리자급이 필요로 하는 AI역량의 성격이 전혀 다르다는 것이 드러났습니다. 두 가지 상반된 제안이 나옵니다 — 한 부서장은 '전 직원 대상 특강 한 번이면 충분하다'고 하고, 강기술은 '어차피 실력 있는 사람은 알아서 최신 논문·튜토리얼 찾아서 공부한다, 그냥 각자에게 맡기자'고 말합니다.
+
+여러분이 정카카라면, 이 두 제안(집체훈련으로 통일 / 전적으로 자기개발에 맡기기)에 대해 각각 어떻게 판단하고, 직군·연차별로 어떤 훈련방법을 어떻게 조합해서 설계하시겠습니까?
+
+아래 개념을 최소 2개 이상 활용해 구체적으로 설명해 주세요.
+(집체훈련, 자기개발, OJT 정의, 직무순환, 멘토링, 코칭, 액션러닝, 지식경영, 구조화된 OJT 중)`,
+    levelMsg: {
+      1: `정확한 구분입니다. 그렇다면 KKT처럼 신입·시니어·관리자의 요구가 각각 다른 상황에서, 이 세 가지 중 어느 하나만으로 충분할지, 아니면 대상별로 다르게 조합해야 할지 생각해볼 수 있을까요?`,
+      2: `좋은 진단입니다. 세 유형을 대상별로 나눈 것이 정확합니다. 오개발과 강기술에게 필요한 OJT 하위유형을 더 구체적으로 매칭해볼까요?`,
+      3: `훌륭한 통합입니다. Stage 3-B를 완료합니다.`
+    },
+    hints: {
+      0: [
+        `특강처럼 다 함께 모아 가르치는 방식을 부르는 개념이 있었는데, 그 방식이 왜 직군마다 다른 요구를 충족시키기 어려운지 설명해볼 수 있을까요?`,
+        `힌트를 더 드릴게요 — 훈련방법은 집체훈련(Group Training)·OJT·자기개발(Self Development)의 3대 유형으로 나뉩니다. 강기술의 '각자 알아서 하자'는 제안은 이 중 어디에 해당할까요?`,
+        `조금 더 직접적으로 드릴게요 — '집체훈련'과 '자기개발' 두 용어를 답변에 넣고, KKT 상황에서 이 두 방법만으로 충분하지 않은 이유를 한 문장 적어보세요.`
+      ],
+      1: [
+        `정확한 구분입니다. 그렇다면 지금 KKT처럼 신입·시니어·관리자의 요구가 각각 다른 상황에서, 특강(집체훈련) 하나로 충분할지, 아니면 어떤 부분은 집체훈련이 맞고 어떤 부분은 OJT가 맞을지 나눠 생각해볼 수 있을까요?`,
+        `힌트를 더 드릴게요 — AI 정책 같은 전사 공통 지식은 집체훈련이 효율적이지만, 실무역량은 OJT로 세분화해야 합니다. 오개발과 강기술에게는 각각 어떤 OJT 유형이 필요할까요?`,
+        `조금 더 직접적으로 드릴게요 — 'OJT'라는 용어와 함께, 오개발 또는 강기술 중 한 명에게 필요한 구체적 OJT 하위유형 이름을 답변에 넣어보세요.`
+      ],
+      2: [
+        `좋은 진단입니다. 공통 지식은 집체훈련, 실무역량은 OJT로 나눈 것이 정확합니다. 그럼 오개발에게 필요한 '사전에 계획된 1:1 현장훈련'과 강기술에게 필요한 '실제 문제를 풀며 배우는 방식'을 각각 부르는 정확한 개념은 무엇일까요? 관리자급에게는 어떤 방법이 적합할까요?`,
+        `힌트를 더 드릴게요 — 오개발에게는 구조화된 OJT(S-OJT), 강기술에게는 액션러닝이 적합합니다. 관리자급에게는 코칭이, 그리고 이 모든 개인학습을 조직 전체로 확산하려면 어떤 개념이 필요할까요?`,
+        `조금 더 직접적으로 드릴게요 — 'S-OJT', '액션러닝', '코칭', '지식경영' 중 최소 3개를 각각의 대상과 연결해 답변에 적어보세요.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 4,
+    requirePairs: [['grouptraining','selfdev','ojt'], ['jobrotation','mentoring','coaching','actionlearning','kmgmt','sojt']],
+    standardSummary: `훈련방법은 집체훈련(별도 장소에 모아 집단으로 지도)·OJT(업무수행 과정 중 실시)·자기개발(학습자 주도)의 3대 유형으로 나뉩니다. KKT처럼 전사 공통 지식(정책·가이드라인)이 필요한 부분은 집체훈련이 효율적이고, 강기술처럼 이미 자기주도성이 높은 인력에게는 학습플랫폼 지원 등 자기개발을 뒷받침하는 것이 효과적이지만, 이 두 가지만으로는 직군별 실무역량 격차를 메우기 어렵습니다. 오개발 같은 신입에게는 목표가 명확하고 1:1로 지도받는 구조화된 OJT(S-OJT)가, 강기술 같은 시니어에게는 실제 업무문제를 소집단이 풀어가는 액션러닝(L=P+Q+R+I)이, 관리자급에게는 성과관리와 연계된 코칭이 적합합니다. 직무순환은 아직 역할을 찾지 못한 인력에게, 멘토링은 조직적응이 필요한 인력에게 유용합니다. 그리고 이렇게 축적된 개인의 학습을 조직 전체의 자산으로 만들기 위해서는 지식경영(Knowledge Management)을 통한 공유체계가 함께 필요합니다.`
+  },
+  C1: {
+    label:'Stage 3-C1 · 훈련평가 기본설계 (과정평가·결과평가)',
+    start: `3-B에서 설계한 훈련 프로그램을 실행했습니다. 첫 만족도 조사 결과는 나쁘지 않았습니다 — '유익했다', '다시 듣고 싶다'는 응답이 많았습니다. 오개발은 이 결과를 보고 '성공적이었다'고 정카카에게 보고하려 합니다.
+
+그런데 경영진은 '만족도 말고, 실제로 업무에 적용되고 있는지, 회사 성과에 도움이 됐는지를 보고하라'고 요구합니다.
+
+여러분이 정카카라면, 오개발에게 지금 이 판단이 왜 성급한지 설명하고, 앞으로 무엇을 어떤 방법으로 확인해야 하는지 제안하시겠습니까?
+
+아래 개념을 최소 2개 이상 활용해 설명해 주세요.
+(훈련평가 정의, 과정평가, 결과평가, 반응측정, 직무행동평가, 조직성과평가 중)`,
+    levelMsg: {
+      1: `정확한 용어입니다. 그런데 명칭만으로는 경영진을 설득하기 어렵겠죠. 직무행동평가는 '무엇을' 확인하는 건지, 자기보고나 관찰 같은 구체적 방법과 함께 설명해볼 수 있을까요?`,
+      2: `좋습니다. 직무행동 쪽은 구체화됐네요. 그럼 조직성과는 어떨까요? KKT의 개발조직에서 확인해볼 만한 구체적 지표를 한 가지만 제시해볼 수 있을까요?`,
+      3: `훌륭한 통합입니다. Stage 3-C1을 완료합니다.`
+    },
+    hints: {
+      0: [
+        `오개발도 똑같이 생각했습니다. 그런데 경영진이 원하는 건 다른 층위의 확인입니다. 훈련평가에는 여러 층위가 있다는 걸 배웠는데, 어떤 개념이 떠오르시나요?`,
+        `힌트를 더 드릴게요 — 결과평가는 반응(Reaction)·직무행동(Job Behavior)·조직성과(Organizational Results)의 3개 층위로 구성됩니다. 오개발이 확인한 건 이 중 어디일까요?`,
+        `조금 더 직접적으로 드릴게요 — '반응측정'이라는 용어와 함께, 이것이 결과평가의 일부일 뿐이라는 점을 답변에 적어보세요.`
+      ],
+      1: [
+        `정확한 용어입니다. 그런데 명칭만으로는 경영진을 설득하기 어렵겠죠. 직무행동평가는 '무엇을' 확인하는 건지, 자기보고나 관찰 같은 구체적 방법과 함께 설명해볼 수 있을까요?`,
+        `힌트를 더 드릴게요 — 직무행동평가는 자기보고·관찰(주관적) 또는 조직 기록자료(객관적)로 측정합니다. 강기술이 실제로 AI도구를 쓰는지 어떻게 확인할 수 있을까요?`,
+        `조금 더 직접적으로 드릴게요 — '직무행동평가'라는 용어와 함께, 강기술을 관찰하거나 자기보고를 받는 구체적 방법을 답변에 적어보세요.`
+      ],
+      2: [
+        `좋습니다. 직무행동 쪽은 구체화됐네요. 그럼 조직성과는 어떨까요? 매출·생산성 같은 일반적 지표 말고, KKT의 개발조직에서 확인해볼 만한 구체적 지표를 한 가지만 제시해볼 수 있을까요?`,
+        `힌트를 더 드릴게요 — 코드리뷰 소요시간, 버그 발생률처럼 개발조직에 특화된 지표를 생각해보세요.`,
+        `조금 더 직접적으로 드릴게요 — '조직성과평가'라는 용어와 함께, 구체적 지표 이름 하나를 답변에 넣어보세요.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 3,
+    requirePairs: [['jobbehavior'], ['orgresults']],
+    standardSummary: `훈련평가(Training Evaluation)는 형성평가(과정평가, 설계대로 전달되었는지 확인)와 총괄평가(결과평가, 목표 달성 정도 측정)로 나뉩니다. 결과평가는 다시 반응(Reaction)·직무행동(Job Behavior)·조직성과(Organizational Results)의 3개 층위로 구성됩니다. 오개발이 참고한 '유익했다'는 응답은 반응측정 층위일 뿐이며, 대다수 조직이 여기서 평가를 멈추는 실수를 저지릅니다. 직무행동평가는 자기보고·관찰지표 같은 주관적 방법과 조직 기록자료 같은 객관적 방법으로, 조직성과평가는 처리속도·오류율·생산성 같은 구체적 KPI로 측정해야 합니다. '반응이 좋다'와 '효과가 있다'는 서로 다른 질문입니다.`
+  },
+  C2: {
+    label:'Stage 3-C2 · 평가지표 심화설계 (Kirkpatrick·COMA)',
+    start: `정카카는 3-C1에서 설계한 평가체계(반응·직무행동·조직성과)를 경영진에게 보고할 공식 프레임워크로 다시 정리하려 합니다. 경영진은 이번에는 다음 두 가지를 명확히 답해달라고 요구합니다.
+
+① Kirkpatrick Level 1부터 Level 4까지 각각을, KKT 상황에서 '무엇으로, 어떻게 측정할 것인지' — 즉 각 단계마다 구체적인 측정도구·방법(예: 설문지, 사전사후 테스트, 관찰 체크리스트, 특정 KPI 등)을 하나씩 제시할 것
+② 같은 교육을 들은 강기술과 오개발 중에서도 실제 적용 여부가 갈리는 이유를 COMA 모델의 4개 변수(인지·조직환경·동기·태도) 중 최소 2개를 이용해, 두 사람 각각에게 구체적으로 대입해 진단할 것
+
+여러분이 정카카라면, ①과 ②에 각각 어떻게 답하시겠습니까?
+
+아래 개념을 최소 2개 이상 활용해 설명해 주세요.
+(Kirkpatrick 평가모델(Level 1~4), COMA 모델 중)`,
+    levelMsg: {
+      1: `Kirkpatrick 모델을 정확히 짚으셨습니다. 그런데 아직 Level 1~4 중 '구체적으로 무엇을, 어떤 도구로 측정할지'가 빠져있습니다. 각 단계마다 사용할 측정도구·방법을 하나씩 짚어볼 수 있을까요? (예: Level 1은 만족도 설문지, Level 2는 사전사후 테스트처럼)`,
+      2: `Level 1~4의 측정도구까지 구체적으로 제시하셨습니다. 이제 두 번째 요구사항입니다 — 강기술과 오개발 중 적용 여부가 갈리는 이유를, COMA의 인지·조직환경·동기·태도 중 최소 2개를 골라 두 사람 각각에게 구체적으로 대입해서 진단해주시겠어요?`,
+      3: `훌륭한 통합입니다. Stage 3 전체가 완료되었습니다.`
+    },
+    hints: {
+      0: [
+        `지금 체계(반응→직무행동→조직성과)와 순서가 거의 같은, 이미 널리 쓰이는 공식 4단계 평가모델이 있습니다. 어떤 모델인지 떠오르시나요?`,
+        `힌트를 더 드릴게요 — Kirkpatrick 평가모델입니다. Level 1(Reaction)부터 Level 4(Organizational Results)까지 있는데, 각 단계마다 실제로 무엇을 어떤 도구로 측정할지가 이번 질문의 핵심입니다.`,
+        `조금 더 직접적으로 드릴게요 — 'Kirkpatrick'이라는 용어와 함께, Level 1 하나를 골라 '어떤 구체적 도구·방법으로 측정할지'(예: 설문지, 체크리스트 등)를 답변에 적어보세요.`
+      ],
+      1: [
+        `Kirkpatrick 모델을 정확히 짚으셨습니다. 그런데 아직 Level 1~4 중 '구체적으로 무엇을, 어떤 도구로 측정할지'가 빠져있습니다. 각 단계마다 사용할 측정도구·방법을 하나씩 짚어볼 수 있을까요?`,
+        `힌트를 더 드릴게요 — Level 1은 만족도 설문지, Level 2는 사전사후 테스트, Level 3은 관찰 체크리스트나 360도 피드백, Level 4는 코드리뷰 소요시간 같은 조직 KPI로 측정할 수 있습니다. 이 중 아직 답변에 없는 단계를 채워보세요.`,
+        `조금 더 직접적으로 드릴게요 — 'Level 3'과 'Level 4' 각각에 대해, KKT 상황에서 쓸 수 있는 구체적 측정도구 이름을 하나씩 답변에 넣어보세요.`
+      ],
+      2: [
+        `Level 1~4의 측정도구까지 구체적으로 제시하셨습니다. 이제 두 번째 요구사항입니다 — 강기술과 오개발 중 적용 여부가 갈리는 이유를, COMA의 인지·조직환경·동기·태도 중 최소 2개를 골라 두 사람 각각에게 구체적으로 대입해서 진단해주시겠어요?`,
+        `힌트를 더 드릴게요 — 예를 들어 강기술은 인지(AI 지식)는 있지만 조직환경(지원 부족)이 문제일 수 있고, 오개발은 동기는 있지만 태도(자신감 부족)가 문제일 수 있습니다. 이런 식으로 두 사람에게 각각 다른 변수를 대입해보세요.`,
+        `조금 더 직접적으로 드릴게요 — 'COMA'라는 용어와 함께, 강기술에게 변수 1개, 오개발에게 변수 1개(서로 다른 변수)를 구체적 이유와 함께 답변에 적어보세요.`
+      ]
+    },
+    weight: {0:0, 1:25, 2:60, 3:100},
+    needForLevel3: 4,
+    requirePairs: [['level3','level4'], ['coma']],
+    standardSummary: `Kirkpatrick 평가모델은 Level 1(Reaction, 반응)→Level 2(Learning, 학습)→Level 3(Job Behavior, 직무행동)→Level 4(Organizational Results, 조직성과)의 순차적 4단계로, 3-C1에서 다룬 반응·직무행동·조직성과 평가를 하나의 공식 프레임워크로 재구성한 것입니다. Level 1·2는 만족도조사와 사전사후 테스트로 비교적 쉽게 측정되지만, Level 3(관찰·인터뷰·360도 피드백)과 Level 4(조직 KPI, '최종 검증')는 더 정교한 설계가 필요합니다. 그러나 이 모델은 위계적 가정, 단계 간 인과관계 실증 부족, 그리고 관리자지원·조직문화·업무량·개인동기 같은 심리사회적·환경적 변수를 반영하지 못한다는 한계 때문에 '왜' 어떤 직원은 배운 것을 적용하고 어떤 직원은 안 하는지는 설명하지 못합니다. 이 지점에서 COMA 모델(Cognitive-Organisational Environment-Motivation-Attitude)이 필요합니다 — 인지·조직환경·동기·태도의 4개 변수를 각각 진단해야, 강기술과 오개발처럼 같은 교육을 듣고도 다른 결과를 보이는 이유를 정확히 진단하고 각자에게 맞는 해법을 설계할 수 있습니다.`
+  }
+};
+const STAGE_ORDER = ['A','B','C1','C2'];
+const STAGE_SHORT = {A:'3-A', B:'3-B', C1:'3-C1', C2:'3-C2'};
+
+/* =========================================================
+   4) 상태
+   ========================================================= */
+const state = {
+  current: 'A',
+  matched: {A:new Set(), B:new Set(), C1:new Set(), C2:new Set()},
+  level: {A:0, B:0, C1:0, C2:0},
+  done: {A:false, B:false, C1:false, C2:false},
+  terminated: {A:false, B:false, C1:false, C2:false},
+  offTopicCount: {A:0, B:0, C1:0, C2:0},
+  transcript: {A:[], B:[], C1:[], C2:[]},
+  stuckIdx: {A:{0:0,1:0,2:0}, B:{0:0,1:0,2:0}, C1:{0:0,1:0,2:0}, C2:{0:0,1:0,2:0}},
+  showFinal: false,
+  studentName: '',
+  studentNumber: '',
+  gateConfirmed: false
+};
+
+/** 최종 점수 = 정확성(맞힌 개념 비율) 50% + 성실성(시도 턴수 기반) 50%.
+ *  - 정확성: 그 Stage 전체 개념 중 몇 개를 맞혔는지 비율 (0~100, 연속적)
+ *  - 성실성: 5턴 안에 끝내면 100점, 그 이후로는 1턴마다 -5점 (최저 0점)
+ *  Level 3(해결책까지 포함한 완전한 답)에 도달해야 그 Stage를 통과하고
+ *  다음 단계로 넘어갈 수 있다는 규칙 자체는 그대로 유지된다 — 이 점수는
+ *  "통과 여부"가 아니라 "그 안에서 얼마나 정확하고 성실했는지"를 보여준다. */
+function computeStageScore(key){
+  const totalConcepts = CLUSTERS[key].length;
+  const matchedCount = state.matched[key].size;
+  const accuracy = totalConcepts > 0 ? (matchedCount / totalConcepts) * 100 : 0;
+
+  const turns = state.transcript[key].filter(t => t.role === 'student').length;
+  const diligence = Math.max(0, 100 - Math.max(0, turns - 5) * 5);
+
+  const score = accuracy * 0.5 + diligence * 0.5;
+  return { score: Math.round(score * 10) / 10, accuracy: Math.round(accuracy*10)/10, diligence, turns, matchedCount, totalConcepts };
+}
+
+function nextHint(stageKey, level){
+  const arr = STAGES[stageKey].hints[level];
+  const idx = Math.min(state.stuckIdx[stageKey][level], arr.length - 1);
+  state.stuckIdx[stageKey][level] = Math.min(state.stuckIdx[stageKey][level] + 1, arr.length - 1);
+  return arr[idx];
+}
+
+/* =========================================================
+   5) 규칙기반 판정 (Gemini 호출 실패 시 폴백으로 사용)
+   ========================================================= */
+function localJudge(key, text){
+  if(isOffTopic(text)){
+    return { feedback: '', offTopic: true };
+  }
+
+  const stage = STAGES[key];
+  const concepts = CLUSTERS[key];
+  const priorLevel = state.level[key];
+  const lowEffort = isLowEffort(text);
+  const tooShort = !lowEffort && isTooShort(text);
+
+  if(lowEffort){
+    const hint = nextHint(key, priorLevel);
+    return { feedback: '괜찮습니다, 다시 한번 천천히 생각해볼까요?\n\n' + hint, offTopic: false };
+  }
+  if(tooShort){
+    return { feedback: `조금 더 자세히 설명해주시겠어요? 구체적인 근거를 들어 몇 문장 더 작성해주시면 좋겠습니다.`, offTopic: false };
+  }
+
+  // 새로 감지된 개념은 항상 누적 반영 (있으면 추가, 없어도 아래 판정은 계속 진행)
+  const turnNew = concepts.filter(c => !state.matched[key].has(c.id) && detectConcept(text, c));
+  turnNew.forEach(c => state.matched[key].add(c.id));
+
+  const cooc = hasCooc(text) || state.transcript[key].some(t => t.role==='student' && hasCooc(t.text));
+  const solved = hasSolutionIntent(text);
+  const nMatched = state.matched[key].size;
+  const pairsOk = !stage.requirePairs || stage.requirePairs.every(pair => pair.some(id => state.matched[key].has(id)));
+  const requireOk = !stage.requireConcept || state.matched[key].has(stage.requireConcept);
+
+  let newLevel = 0;
+  if(nMatched >= 1) newLevel = 1;
+  if(nMatched >= 1 && cooc) newLevel = 2;
+  if(nMatched >= stage.needForLevel3 && cooc && solved && pairsOk && requireOk) newLevel = 3;
+
+  let aiMsg;
+  if(newLevel > priorLevel){
+    state.level[key] = newLevel;
+    aiMsg = stage.levelMsg[newLevel];
+    if(newLevel >= 3){
+      state.done[key] = true;
+      aiMsg += '\n\n📋 이번 단계 정리\n' + stage.standardSummary;
+    }
+  } else if(turnNew.length > 0){
+    aiMsg = '좋은 개념을 추가로 짚으셨습니다. ' + nextHint(key, priorLevel);
+  } else {
+    aiMsg = nextHint(key, priorLevel);
+  }
+  return { feedback: aiMsg, offTopic: false };
+}
+
+/* =========================================================
+   6) Gemini 기반 판정 (Stage A/B/C1/C2) — 실패 시 localJudge로 폴백
+   ========================================================= */
+const GEMINI_PROXY_URL = 'https://script.google.com/macros/s/AKfycbxm1wumiHPZjyU9YJX6Y5eIW2zr4McCO8iGyDRlYm9-2URo20jmJmm7x08_FWRxs0VR0Q/exec';
+const GEMINI_ENABLED_STAGES = ['A','B','C1','C2'];
+
+function notifyTermination(key){
+  const payload = {
+    action: 'terminationAlert',
+    studentName: state.studentName,
+    studentNumber: state.studentNumber,
+    stage: key,
+    timestamp: new Date().toISOString(),
+    lastMessages: state.transcript[key].slice(-6).map(t=>`[${t.role}] ${t.text}`).join('\n---\n')
+  };
+  fetch(GEMINI_PROXY_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify(payload)
+  }).catch(()=>{ /* 알림 실패해도 학생 학습 흐름은 막지 않음 */ });
+}
+
+async function geminiJudge(key, text){
+  const fetchPromise = fetch(GEMINI_PROXY_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain'}, // preflight 회피
+    body: JSON.stringify({
+      stage: key,
+      studentAnswer: text,
+      history: state.transcript[key].filter(t => t.role !== 'student' || t.text !== text),
+      studentId: `${state.studentNumber} ${state.studentName}`.trim() || 'preview'
+    })
+  }).then(res => {
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  });
+
+  const timeoutPromise = new Promise((_, reject) => {
+    setTimeout(() => reject(new Error('요청 시간 초과(15초)')), 15000);
+  });
+
+  const data = await Promise.race([fetchPromise, timeoutPromise]);
+  if(data.error) throw new Error(data.message || 'Gemini proxy error');
+
+  if(data.offTopic){
+    return { feedback: '', offTopic: true };
+  }
+
+  data.matchedConcepts.forEach(id => state.matched[key].add(id));
+  state.level[key] = Math.max(state.level[key], Math.min(3, data.level));
+  if(data.done || state.level[key] >= 3) state.done[key] = true;
+
+  let feedback = data.feedback;
+  if(state.done[key]){
+    // 절충안: 학생 개인의 논리를 반영한 짧은 코멘트(Gemini 생성) + 핵심 개념 연결은 고정 문구(모든 학생 동일)
+    const personalNote = (data.summary || '').trim();
+    feedback += '\n\n📋 이번 단계 정리';
+    if(personalNote) feedback += '\n' + personalNote;
+    feedback += '\n\n' + STAGES[key].standardSummary;
+  }
+  return { feedback, offTopic: false };
+}
+
+function showTyping(){
+  const msgList = document.getElementById('msgList');
+  if(!msgList) return;
+  const row = document.createElement('div');
+  row.className = 'msg-row';
+  row.id = 'typingRow';
+  row.innerHTML = `<div class="msg ai" style="opacity:.6; font-family:var(--mono);">AI가 답변을 검토하고 있습니다...</div>`;
+  msgList.appendChild(row);
+}
+function hideTyping(){
+  const row = document.getElementById('typingRow');
+  if(row) row.remove();
+}
+
+async function handleSend(key){
+  const input = document.getElementById('studentInput');
+  const text = input.value.trim();
+  if(!text) return;
+
+  if(!state.gateConfirmed){
+    const gateStatus = document.getElementById('gateStatus');
+    if(gateStatus) gateStatus.textContent = '먼저 위에서 이름과 학번을 입력하고 "확인하고 시작하기"를 눌러주세요.';
+    document.getElementById('idGate') && document.getElementById('idGate').scrollIntoView && document.getElementById('idGate').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  state.transcript[key].push({role:'student', text});
+  input.value = '';
+  renderStageArea(); // 학생 메시지 즉시 반영
+  document.getElementById('sendBtn') && (document.getElementById('sendBtn').disabled = true);
+  showTyping();
+
+  let result;
+  if(GEMINI_ENABLED_STAGES.includes(key)){
+    try {
+      result = await geminiJudge(key, text);
+    } catch(err){
+      console.warn('Gemini 판정 실패, 규칙기반으로 전환:', err);
+      const local = localJudge(key, text);
+      result = { feedback: '(AI 서버 응답이 지연되어 기본 판정 방식으로 전환합니다)\n\n' + local.feedback, offTopic: local.offTopic };
+    }
+  } else {
+    result = localJudge(key, text);
+  }
+
+  hideTyping();
+
+  let aiMsg;
+  if(result.offTopic){
+    state.offTopicCount[key] += 1;
+    if(state.offTopicCount[key] >= 3){
+      state.terminated[key] = true;
+      state.done[key] = false;
+      aiMsg = '⚠ 학습 내용과 무관한 발언이 반복되어 이 사례검토를 종료합니다. 이 Stage는 0점으로 기록됩니다.';
+      notifyTermination(key);
+    } else {
+      aiMsg = offTopicReply(key, state.offTopicCount[key]);
+    }
+  } else {
+    aiMsg = result.feedback;
+  }
+
+  state.transcript[key].push({role:'ai', text: aiMsg});
+  renderStageTabs();
+  renderStageArea();
+}
+
+
+/* =========================================================
+   7) 렌더링
+   ========================================================= */
+function stageFinished(key){
+  return state.done[key] || state.terminated[key];
+}
+
+function renderStageTabs(){
+  document.querySelectorAll('.stage-tab').forEach(tab=>{
+    const key = tab.dataset.stage;
+    tab.classList.toggle('active', key===state.current);
+    tab.classList.toggle('done', state.done[key]);
+    tab.classList.toggle('terminated', state.terminated[key]);
+    const idx = STAGE_ORDER.indexOf(key);
+    const locked = idx>0 && !stageFinished(STAGE_ORDER[idx-1]) && !stageFinished(key);
+    tab.classList.toggle('locked', locked);
+  });
+}
+
+function renderStageArea(){
+  const key = state.current;
+  const stage = STAGES[key];
+  const area = document.getElementById('stageArea');
+
+  if(state.showFinal && STAGE_ORDER.every(k=>stageFinished(k))){
+    area.innerHTML = renderFinalScreen();
+    bindFinalScreen();
+    return;
+  }
+
+  const concepts = CLUSTERS[key];
+  const matched = state.matched[key];
+  const level = state.level[key];
+  const scoreInfo = computeStageScore(key);
+  const stageIdx = STAGE_ORDER.indexOf(key);
+  const prevKey = stageIdx > 0 ? STAGE_ORDER[stageIdx-1] : null;
+
+  area.innerHTML = `
+    <div class="stage-grid">
+      <div class="chat-panel">
+        <div class="concept-title-row">
+          <div class="concept-title">${stage.label}</div>
+          ${prevKey ? `<button class="ghost small" id="prevStageBtn">◀ ${STAGE_SHORT[prevKey]} 대화 보기</button>` : ''}
+        </div>
+        <div id="msgList"></div>
+        ${state.terminated[key] ? `
+          <div class="terminated-banner">
+            ⚠ 이 사례검토는 학습 내용과 무관한 발언이 반복되어 종료되었습니다. 이 Stage는 0점으로 기록됩니다.
+          </div>
+          <div class="complete-banner">
+            <span>다음 단계로 이동할 수 있습니다.</span>
+            ${STAGE_ORDER.indexOf(key) < STAGE_ORDER.length-1
+              ? `<button id="nextStageBtn">다음 단계 →</button>`
+              : `<button id="toFinalBtn">최종 제출로 이동 →</button>`}
+          </div>
+        ` : state.done[key] ? `
+          <div class="complete-banner">
+            <span>Stage ${STAGE_SHORT[key]} 완료 — 다음 단계로 이동할 수 있습니다.</span>
+            ${STAGE_ORDER.indexOf(key) < STAGE_ORDER.length-1
+              ? `<button id="nextStageBtn">다음 단계 →</button>`
+              : `<button id="toFinalBtn">최종 제출로 이동 →</button>`}
+          </div>
+        ` : `
+          <div class="composer">
+            <textarea id="studentInput" placeholder="여기에 답변을 작성해주세요..."></textarea>
+            <div class="composer-row">
+              <button class="ghost" id="clearBtn" type="button">지우기</button>
+              <button class="primary" id="sendBtn" type="button">답변 제출</button>
+            </div>
+          </div>
+        `}
+      </div>
+      <aside class="readout">
+        <div class="label">Level 판정</div>
+        <div class="level-badge">${level}<span class="of">/ 3</span></div>
+        <div class="label">점수 (정확성 50% + 성실성 50%)</div>
+        <div style="font-size:20px; font-weight:800; margin:2px 0 8px;">${scoreInfo.score}%</div>
+        <div class="bar"><div class="bar-fill" style="width:${scoreInfo.score}%"></div></div>
+        <div class="label" style="font-size:10px; margin-bottom:8px; opacity:.85;">정확성 ${scoreInfo.accuracy}% (${scoreInfo.matchedCount}/${scoreInfo.totalConcepts}개) · 성실성 ${scoreInfo.diligence}% (${scoreInfo.turns}턴)</div>
+        <div class="label" style="margin-bottom:8px;">감지된 개념</div>
+        <ul class="concept-list">
+          ${concepts.map(c=>`<li class="${matched.has(c.id)?'hit':''}"><span class="dot"></span>${c.label}</li>`).join('')}
+        </ul>
+      </aside>
+    </div>
+  `;
+
+  const msgList = document.getElementById('msgList');
+  const transcript = state.transcript[key];
+  if(transcript.length===0){
+    transcript.push({role:'ai', text:stage.start});
+  }
+  msgList.innerHTML = transcript.map(m=>`
+    <div class="msg-row"><div class="msg ${m.role==='ai'?'ai':'student'}">${escapeHtml(m.text)}</div></div>
+  `).join('');
+
+  if(prevKey){
+    document.getElementById('prevStageBtn').addEventListener('click', ()=>{
+      state.current = prevKey;
+      renderAll();
+    });
+  }
+
+  if(!stageFinished(key)){
+    document.getElementById('sendBtn').addEventListener('click', ()=>handleSend(key));
+    document.getElementById('clearBtn').addEventListener('click', ()=>{ document.getElementById('studentInput').value=''; });
+    document.getElementById('studentInput').addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' && (e.metaKey||e.ctrlKey)){ handleSend(key); }
+    });
+  } else {
+    const nextBtn = document.getElementById('nextStageBtn');
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      const idx = STAGE_ORDER.indexOf(key);
+      state.current = STAGE_ORDER[idx+1];
+      renderAll();
+    });
+    const finalBtn = document.getElementById('toFinalBtn');
+    if(finalBtn) finalBtn.addEventListener('click', ()=>{
+      state.showFinal = true;
+      renderStageArea();
+    });
+  }
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* =========================================================
+   8) 최종 화면 + 제출
+   ========================================================= */
+function renderFinalScreen(){
+  const totalWeight = STAGE_ORDER.reduce((sum,k)=> sum + (state.terminated[k] ? 0 : computeStageScore(k).score), 0) / STAGE_ORDER.length;
+  const conceptSummary = STAGE_ORDER.map(k=>{
+    if(state.terminated[k]) return `${STAGES[k].label}: (사례검토 종료 — 0점)`;
+    const hit = CLUSTERS[k].filter(c=>state.matched[k].has(c.id)).map(c=>c.label);
+    return `${STAGES[k].label}: ${hit.length? hit.join(', ') : '(감지된 개념 없음)'}`;
+  }).join('\n');
+
+  return `
+    <div class="final-screen">
+      <h2>Stage 3 전체 완료</h2>
+      <p style="color:var(--ink-soft); font-size:14px;">평균 반영 점수: <strong>${totalWeight.toFixed(1)}%</strong></p>
+      <p style="font-size:13px; color:var(--ink-soft); white-space:pre-line; text-align:left; background:#F5F7FA; padding:12px 14px; border-radius:8px;">${conceptSummary}</p>
+      <div class="idbox">
+        <input id="studentName" type="text" placeholder="이름" value="${escapeHtml(state.studentName)}">
+        <input id="studentNumber" type="text" placeholder="학번" value="${escapeHtml(state.studentNumber)}">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:4px; flex-wrap:wrap;">
+        <button class="primary" id="submitBtn">결과 제출하기</button>
+        <button class="ghost" id="downloadBtn" type="button">대화 내용 다운로드(txt)</button>
+      </div>
+      <div id="submitStatus"></div>
+      <p style="font-size:11.5px; color:var(--ink-soft); margin-top:14px;">
+        "결과 제출하기"를 누르면 담당 교수님의 Google Sheets에 자동으로 기록됩니다.
+        "대화 내용 다운로드"는 지금 이 대화 전체를 텍스트 파일로 내 컴퓨터에 저장합니다 (제출과 별개로, 원하시면 함께 하셔도 됩니다).
+      </p>
+    </div>
+  `;
+}
+
+function bindFinalScreen(){
+  document.getElementById('submitBtn').addEventListener('click', submitResults);
+  document.getElementById('downloadBtn').addEventListener('click', downloadTranscript);
+}
+
+function buildTranscriptLines(){
+  const name = state.studentName || (document.getElementById('studentName')||{}).value || '';
+  const number = state.studentNumber || (document.getElementById('studentNumber')||{}).value || '';
+  const lines = [];
+  lines.push(`KKT(Korean Key Technology) Stage 3 학습 기록`);
+  lines.push(`이름: ${name}   학번: ${number}`);
+  lines.push(`제출 시각: ${new Date().toLocaleString('ko-KR')}`);
+  lines.push('');
+  STAGE_ORDER.forEach(k=>{
+    lines.push(`===== ${STAGES[k].label} (Level ${state.level[k]}/3, ${state.terminated[k]?'종료(0점)':computeStageScore(k).score+'%'}) =====`);
+    state.transcript[k].forEach(t=>{
+      lines.push(`[${t.role==='ai'?'AI':'학생'}] ${t.text}`);
+    });
+    lines.push('');
+  });
+  return { lines, name, number };
+}
+
+function downloadTranscript(){
+  const { lines, name, number } = buildTranscriptLines();
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `KKT_Stage3_${name || '학생'}_${number || ''}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function submitResults(){
+  const nameInput = document.getElementById('studentName');
+  const numberInput = document.getElementById('studentNumber');
+  const studentName = nameInput.value.trim();
+  const studentNumber = numberInput.value.trim();
+  const statusEl = document.getElementById('submitStatus');
+  if(!studentName || !studentNumber){
+    statusEl.textContent = '이름과 학번을 모두 입력해주세요.';
+    statusEl.style.color = 'var(--red)';
+    return;
+  }
+
+  const payload = {
+    action: 'finalSubmit',
+    case: 'KKT Stage3',
+    studentName,
+    studentNumber,
+    timestamp: new Date().toISOString()
+  };
+  STAGE_ORDER.forEach(k=>{
+    payload[`stage${k}_level`] = state.level[k];
+    payload[`stage${k}_score`] = state.terminated[k] ? 0 : computeStageScore(k).score;
+    payload[`stage${k}_terminated`] = state.terminated[k];
+    payload[`concepts${k}`] = [...state.matched[k]].join('; ');
+    payload[`transcript${k}`] = state.transcript[k].map(t=>`[${t.role}] ${t.text}`).join('\n---\n');
+  });
+
+  statusEl.textContent = '제출 중...';
+  statusEl.style.color = 'var(--ink-soft)';
+
+  fetch(GEMINI_PROXY_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify(payload)
+  }).then(res => res.json()).then(data => {
+    if(data.error){
+      statusEl.textContent = '제출 실패: ' + (data.message || '알 수 없는 오류') + ' — 교수님께 문의해주세요.';
+      statusEl.style.color = 'var(--red)';
+    } else {
+      statusEl.textContent = '제출 완료. 창을 닫으셔도 됩니다.';
+      statusEl.style.color = 'var(--green)';
+    }
+  }).catch(()=>{
+    statusEl.textContent = '제출 중 오류가 발생했습니다. 다시 시도해주세요.';
+    statusEl.style.color = 'var(--red)';
+  });
+}
+
+/* =========================================================
+   9) 초기화
+   ========================================================= */
+function renderAll(){
+  renderStageTabs();
+  renderStageArea();
+}
+
+document.querySelectorAll('.stage-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    if(tab.classList.contains('locked')) return;
+    state.current = tab.dataset.stage;
+    renderAll();
+  });
+});
+
+function confirmGate(){
+  const nameEl = document.getElementById('gateName');
+  const numEl = document.getElementById('gateNumber');
+  const statusEl = document.getElementById('gateStatus');
+  const name = nameEl.value.trim();
+  const number = numEl.value.trim();
+  if(!name || !number){
+    statusEl.textContent = '이름과 학번을 모두 입력해주세요.';
+    return;
+  }
+  state.studentName = name;
+  state.studentNumber = number;
+  state.gateConfirmed = true;
+  statusEl.textContent = '입력하신 이름/학번은 언제든 다시 고치실 수 있습니다. 최종 제출 시 화면에서 한 번 더 확인해주세요.';
+  statusEl.style.color = 'var(--green)';
+  document.getElementById('idGate').classList.add('confirmed');
+}
+document.getElementById('gateConfirmBtn').addEventListener('click', confirmGate);
+
+// 이름/학번은 언제든 실시간으로 수정 가능 — 입력할 때마다 state에 즉시 반영
+document.getElementById('gateName').addEventListener('input', (e)=>{ state.studentName = e.target.value.trim(); });
+document.getElementById('gateNumber').addEventListener('input', (e)=>{ state.studentNumber = e.target.value.trim(); });
+
+renderAll();
+
+/* Debug/testing hook — exposes internal state for QA; harmless in production */
+window.__debug = { state, CLUSTERS, STAGES, renderAll, handleSend, geminiJudge, localJudge, isOffTopic, isTooShort, stageFinished, computeStageScore };
+</script>
+</body>
+</html>
